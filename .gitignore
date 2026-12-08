@@ -68,3 +68,6 @@ htmlcov/
 !/media/vendedor.png
 !/media/website.png
 !/media/whatsapp.png
+
+/shared/
+/deploy/.env
