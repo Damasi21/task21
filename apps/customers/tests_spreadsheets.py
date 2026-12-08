@@ -116,9 +116,7 @@ class SpreadsheetImportTests(TestCase):
         self.assertContains(self.client.get(reverse("customers:list")), reverse("customers:spreadsheet_import"))
         response = self.client.get(reverse("customers:spreadsheet_template"))
         self.assertEqual(response.status_code, 200)
-        # Close the download stream without emitting request_finished inside the
-        # TestCase transaction (PostgreSQL closes that transaction connection).
-        response.file_to_stream.close()
+        # The generated download uses BytesIO; no filesystem handle needs closing.
         response = self.client.post(reverse("customers:spreadsheet_import"), {"spreadsheet": upload_with_rows([{"Razão social / Nome": "Importado"}])})
         self.assertRedirects(response, reverse("customers:list"))
         self.assertEqual(Customer.objects.filter(company=self.company).count(), 1)
