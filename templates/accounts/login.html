@@ -1,0 +1,65 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login | Task21 CRM Comercial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <main class="login-page">
+    <aside class="login-welcome">
+      <img class="login-logo" src="/media/task21_semfundo.png" alt="Task21 CRM Comercial">
+      <div>
+        <h1>Bem-vindo de volta!</h1>
+        <p>Acesse sua conta para escolher a empresa e continuar no Task21.</p>
+      </div>
+    </aside>
+
+    <section class="login-panel">
+      <div class="login-panel-inner">
+        <h2>Acessar conta</h2>
+        <p>Use seu usuário e senha para entrar.</p>
+
+        {% if form.errors %}
+          <div class="login-error">Usuário ou senha inválidos. Confira os dados e tente novamente.</div>
+        {% endif %}
+
+        <form method="post" class="login-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+
+          <label>
+            <span>Usuário</span>
+            {{ form.username }}
+          </label>
+
+          <label>
+            <span>Senha</span>
+            {{ form.password }}
+          </label>
+
+          <div class="login-options">
+            <label class="remember-line">
+              <input type="checkbox" name="remember_me">
+              <span>Lembrar senha</span>
+            </label>
+            <a href="#" aria-disabled="true">Esqueci minha senha</a>
+          </div>
+
+          <button type="submit">Entrar</button>
+
+          <p class="signup-line">
+            Ainda não tem conta?
+            <a href="#" aria-disabled="true">Cadastre-se</a>
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

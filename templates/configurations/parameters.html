@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Parâmetro | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Configurações</span>
+      <h1>Parâmetro</h1>
+      <p>Parâmetros do sistema.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'configurations:home' %}">
+      <i data-lucide="arrow-left"></i><span>Voltar</span>
+    </a>
+  </div>
+  <div class="settings-card-grid">
+    <a class="settings-card" href="{% url 'configurations:omie' %}">
+      <span class="settings-card-icon"><img src="/media/omie_logo.png" alt="Logo OMIE"></span>
+      <span class="settings-card-copy">
+        <strong>Integração OMIE</strong>
+        <em>Clientes, produtos e serviços</em>
+      </span>
+      <i data-lucide="arrow-up-right"></i>
+    </a>
+  </div>
+</section>
+{% endblock %}

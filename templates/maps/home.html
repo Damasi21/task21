@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mapa de clientes | Task21 CRM Comercial{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+{% endblock %}
+{% block content %}
+<section class="module-page">
+  <div class="module-header">
+    <div><span class="module-eyebrow">Visão comercial</span><h1>Mapa de clientes</h1><p>Explore seus clientes e clique nos pinos para ver os detalhes.</p></div>
+    <a class="secondary-action" href="{% url 'customers:create' %}"><i data-lucide="plus"></i>Novo cliente</a>
+  </div>
+  <div class="form-card map-filters">
+    <label>Vendedor<select class="form-control" data-map-filter="salesperson_id">
+      <option value="">Todos os vendedores</option>
+      {% for id, name in salespeople %}<option value="{{ id }}">{{ name }}</option>{% endfor %}
+      <option value="__empty__">Sem vendedor</option>
+    </select></label>
+    <label>Segmento<select class="form-control" data-map-filter="segment">
+      <option value="">Todos os segmentos</option>
+      {% for segment in segments %}<option value="{{ segment }}">{{ segment }}</option>{% endfor %}
+      <option value="__empty__">Sem segmento</option>
+    </select></label>
+    <label>Status<select class="form-control" data-map-filter="status">
+      <option value="">Todos os status</option>
+      {% for status in statuses %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+    </select></label>
+    <button class="secondary-action" type="button" data-map-reset>Limpar filtros</button>
+  </div>
+  <div class="map-summary" aria-live="polite">
+    <span><strong data-map-count>{{ points|length }}</strong> clientes no mapa</span>
+    <span><strong data-pending-count>{{ pending|length }}</strong> sem localização</span>
+    <span>{{ total }} clientes cadastrados</span>
+  </div>
+  <p class="map-notice" data-map-notice hidden role="status"></p>
+  <div class="customer-map" id="customer-map" data-tile-url="{{ tile_url }}" aria-label="Mapa com a localização dos clientes"></div>
+  <details class="form-card map-pending" {% if not points and pending %}open{% endif %}>
+    <summary>Clientes sem localização <span data-pending-count>{{ pending|length }}</span></summary>
+    <p>Complete ou revise o endereço no cadastro para localizar esses clientes.</p>
+    <div data-pending-list></div>
+  </details>
+  {{ points|json_script:"map-points" }}
+  {{ pending|json_script:"map-pending" }}
+</section>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="{% static 'js/maps.js' %}"></script>
+{% endblock %}

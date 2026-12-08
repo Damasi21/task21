@@ -1,0 +1,98 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Selecionar empresa | Task21 CRM Comercial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <main class="company-select-page">
+    <header class="company-select-hero">
+      <nav class="company-select-topbar">
+        <a class="company-logo-card" href="{% url 'companies:select' %}" aria-label="Task21 CRM Comercial">
+          <img src="/media/task21_small.png" alt="Task21 CRM Comercial">
+        </a>
+
+        <div class="company-select-actions">
+          <details class="select-settings-menu">
+            <summary class="select-settings">
+              <i data-lucide="settings"></i>
+              <span>Configurações</span>
+              <i data-lucide="chevron-down"></i>
+            </summary>
+            <div class="select-settings-dropdown">
+              <a href="{% url 'companies:create' %}">
+                <i data-lucide="building-2"></i>
+                <span>Cadastrar empresas</span>
+              </a>
+              <a href="/admin/">
+                <i data-lucide="shield"></i>
+                <span>Admin</span>
+              </a>
+            </div>
+          </details>
+
+          <a class="select-user" href="{% url 'accounts:logout' %}" title="Sair">
+            <span class="avatar">M</span>
+            <span>{{ request.user.username|default:"usuario" }}</span>
+            <i data-lucide="chevron-down"></i>
+          </a>
+        </div>
+      </nav>
+
+      <div class="company-hero-content">
+        <div>
+          <span class="company-kicker">Painel inicial</span>
+          <h1>Qual empresa você quer acessar?</h1>
+          <p>Selecione uma empresa para acessar seus clientes, oportunidades, tarefas e propostas.</p>
+        </div>
+        <div class="company-count-card">
+          <strong>{{ companies|length }}</strong>
+          <span>empresas disponíveis</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="company-select-shell">
+      <div class="company-grid">
+        {% for company in companies %}
+          <form method="post" class="company-card">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <input type="hidden" name="company_id" value="{{ company.pk }}">
+            <button type="submit">
+              {% if company.logo %}
+                <img class="company-avatar company-logo-image" src="{{ company.logo.url }}" alt="">
+              {% else %}
+                <span class="company-avatar">{{ company.name|first|upper }}</span>
+              {% endif %}
+              <span class="company-copy">
+                <span class="company-status"><i></i> Ativa</span>
+                <strong>{{ company.name }}</strong>
+                <span>{{ company.legal_name|default:company.tax_id|default:"Empresa comercial" }}</span>
+                <em>Abrir CRM <i data-lucide="arrow-up-right"></i></em>
+              </span>
+            </button>
+          </form>
+        {% empty %}
+          <div class="company-empty">
+            <i data-lucide="building-2"></i>
+            <h2>Nenhuma empresa disponível</h2>
+            <p>Cadastre uma empresa e vincule seu usuário para acessar o CRM.</p>
+            <a class="primary-action" href="{% url 'companies:create' %}">Cadastrar empresas</a>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

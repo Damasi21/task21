@@ -1,0 +1,132 @@
+# Plataforma Comercial Django
+
+Estrutura inicial para uma plataforma comercial multiempresa com Django, PostgreSQL, templates, arquivos estaticos e media.
+
+## Mapa de clientes
+
+O menu Mapa usa Leaflet 1.9.4, agrupamento de pinos e tiles do OpenStreetMap.
+Todos os clientes ativos da empresa selecionada entram no mapa ou na lista de
+pendentes, sem o limite de 100 registros da listagem. Vendedor, segmento e status
+podem ser combinados nos filtros. Pinos no mesmo endereço podem ser separados
+ao ampliar o agrupamento.
+
+Coordenadas são consultadas no Photon ao completar/alterar o endereço ou salvar,
+e também pelo botão Localizar endereço. A consulta envia somente os campos de
+endereço. Resultados são armazenados por 30 dias em `.cache/geocoding`, com
+espaçamento mínimo de 1,1 segundo entre consultas em cada processo do servidor.
+Não há consultas em lote ao abrir o mapa. Coordenadas manuais são aceitas.
+Se o endereço não for localizado, o cliente continua salvo como pendente.
+
+`GEOCODING_URL` e `MAP_TILE_URL` permitem trocar os provedores no ambiente.
+Os serviços públicos são gratuitos, dependem de internet e não garantem
+disponibilidade. Para múltiplos processos/servidores ou grande volume, centralize
+a fila de consultas ou hospede o Photon. Preserve a atribuição e a política de
+referência configuradas para os tiles.
+
+Referências: https://github.com/komoot/photon e
+https://operations.osmfoundation.org/policies/tiles/.
+
+## Estrutura
+
+- `config/`: configuracao do projeto Django.
+- `apps/`: apps de dominio separados por modulo.
+- `templates/`: templates globais.
+- `static/`: CSS, JS, imagens e icones.
+- `media/`: arquivos enviados ou gerados pela aplicacao.
+- `scripts/`: automacoes auxiliares.
+
+## Primeiros passos
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 127.0.0.1:8021
+```
+
+Configure o PostgreSQL conforme as variaveis do `.env.example`.
+
+Para rodar rapidamente enquanto o PostgreSQL local ainda nao estiver configurado, crie um `.env` com:
+
+```env
+DJANGO_SECRET_KEY=local-development-key
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DATABASE_ENGINE=sqlite
+SQLITE_NAME=db.sqlite3
+CSRF_TRUSTED_ORIGINS=http://localhost:8021,http://127.0.0.1:8021
+```
+
+Se preferir usar Docker para o banco:
+
+```bash
+docker compose up -d
+python manage.py migrate
+python manage.py runserver 127.0.0.1:8021
+```
+
+
+
+## Cadastros e visão 360º
+
+- `/clientes/`: cadastro, redes sociais e acesso à visão 360º por cliente.
+- `/produtos/` e `/servicos/`: listagens com busca e paginação, criação e edição.
+- `/tarefas/`: central de tarefas com busca, situação e filtro de responsável atual.
+- `/configuracoes/parametro/omie/`: importação manual de clientes, produtos e serviços, com progresso por página.
+
+A importação atualiza somente os campos mapeados do ERP. No cliente, LinkedIn,
+Instagram, WhatsApp, observações, vendedor, segmento, grupos e etiquetas existentes
+são preservados; a etiqueta Cliente é adicionada. Produtos e serviços são vinculados
+pelo código remoto e conexão, sem associar automaticamente registros locais por nome.
+Nome, descrição e preço vêm do Omie; imagem, categoria e estimativa de horas locais
+são preservadas. Inativos do catálogo ficam fora das listagens. Não há exportação ao
+ERP nem sincronização agendada nesta etapa. A importação avança enquanto a tela
+permanece aberta e pode continuar um trabalho pendente ao reabrir a configuração.
+
+A visão 360º reúne cadastro, redes sociais, contatos, negociações, propostas,
+tarefas e as 100 interações mais recentes já registradas. Dados financeiros e
+indicadores do painel inicial ainda não fazem parte desta entrega.
+
+
+### Navegação e indicadores por cliente
+
+O duplo clique (ou Enter na linha) abre a edição em `/clientes/`, e abre o painel
+em `/clientes/visao-360/`. Na seleção 360 não há ações de edição na linha.
+O painel usa todos os registros ativos do cliente, sem recorte de período.
+Propostas feitas inclui rascunhos; valores fechados e perdidos são calculados
+pelo campo de situação `stage` da negociação (`won` e `lost`), não pelo nome
+customizável da coluna do Kanban. O total inclui negociações abertas e encerradas.
+O resultado das tarefas é separado da conclusão: efetiva significa objetivo
+atingido; não efetiva significa objetivo não atingido. Tarefas antigas não são
+classificadas automaticamente. Ao reabrir uma tarefa, o resultado é limpo.
+
+
+### Registro de tarefas
+
+O mesmo formulário atende a central e as negociações: data e horário separados,
+urgência, tipo (ligação, WhatsApp, e-mail, presencial) e resultado. Sem resposta e
+ocupado contam como não efetivos no painel 360 quando a tarefa está concluída.
+Salvar mantém a situação escolhida; concluir marca a tarefa como concluída e
+registra a data de conclusão; agendar nova tarefa salva o registro atual e abre
+uma tarefa nova com o mesmo cliente e negociação. Um resultado pode ser salvo
+antes de concluir, mas só entra nos indicadores de efetividade após a conclusão.
+Os tipos de tarefas antigas permanecem não informados até serem classificados.
+
+
+### Ditado na descrição das tarefas
+
+O botão Ditar descrição usa SpeechRecognition/webkitSpeechRecognition do navegador
+em pt-BR, mediante ação do usuário e permissão do microfone. Precisa de HTTPS
+(ou localhost), navegador compatível e disponibilidade do serviço de reconhecimento.
+O navegador pode processar o áudio externamente; o Task 21 não grava nem armazena
+arquivos de áudio. Apenas o texto confirmado é acrescentado à descrição, sem substituir
+o texto anterior; palavras provisórias ficam separadas. A tarefa só é gravada pelo
+fluxo normal de salvar/concluir/agendar. Se houver ditado ativo, o envio aguarda a
+finalização; se não houver resposta em cinco segundos, pede revisão e novo clique.
+Não há chave de API nem serviço de transcrição próprio configurado nesta etapa.
+
+Teste da integração de voz (serviço simulado, sem uso do microfone):
+`node --test scripts/tests/task-dictation.test.cjs`.

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}WhatsApp | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page whatsapp-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Atendimento</span>
+      <h1>WhatsApp</h1>
+      <p>Conversas registradas para {{ company.name }}.</p>
+    </div>
+  </div>
+
+  <form class="module-toolbar" method="get">
+    <label class="search-field">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ query }}" placeholder="Buscar por cliente, contato ou mensagem">
+    </label>
+    <button class="secondary-action" type="submit">
+      <i data-lucide="search"></i>
+      Buscar
+    </button>
+  </form>
+
+  <div class="whatsapp-chat">
+    <aside class="conversation-list" aria-label="Conversas">
+      {% for conversation in conversations %}
+        {% if conversation.customer_id %}
+          <a class="conversation-item {% if selected_customer.pk == conversation.customer_id %}active{% endif %}" href="{% url 'whatsapp:chat_customer' conversation.customer_id %}{% if query %}?q={{ query|urlencode }}{% endif %}">
+        {% else %}
+          <div class="conversation-item {% if selected_conversation.pk == conversation.pk %}active{% endif %}">
+        {% endif %}
+            <span class="conversation-avatar">
+              {% if conversation.customer %}{{ conversation.customer.name|first|upper }}{% else %}?{% endif %}
+            </span>
+            <span class="conversation-copy">
+              <strong>
+                {% if conversation.customer %}
+                  {{ conversation.customer.name }}
+                {% elif conversation.contact %}
+                  {{ conversation.contact.name }}
+                {% else %}
+                  Conversa sem cliente
+                {% endif %}
+              </strong>
+              <small>{{ conversation.created_at|date:"d/m/Y H:i" }}</small>
+              <em>{{ conversation.content|default:"Mensagem sem texto"|truncatechars:64 }}</em>
+            </span>
+            <span class="conversation-status">{{ conversation.get_status_display }}</span>
+        {% if conversation.customer_id %}
+          </a>
+        {% else %}
+          </div>
+        {% endif %}
+      {% empty %}
+        <div class="conversation-empty">
+          <i data-lucide="message-circle"></i>
+          <strong>Nenhuma conversa encontrada</strong>
+          <span>As mensagens do WhatsApp vao aparecer aqui quando forem registradas.</span>
+        </div>
+      {% endfor %}
+    </aside>
+
+    <section class="thread-panel" aria-label="Historico da conversa">
+      {% if selected_customer or selected_conversation %}
+        <header class="thread-header">
+          <div>
+            <strong>
+              {% if selected_customer %}
+                {{ selected_customer.name }}
+              {% elif selected_conversation.customer %}
+                {{ selected_conversation.customer.name }}
+              {% elif selected_conversation.contact %}
+                {{ selected_conversation.contact.name }}
+              {% else %}
+                Conversa sem cliente
+              {% endif %}
+            </strong>
+            <span>
+              {% if selected_contact %}{{ selected_contact.name }} · {{ selected_contact.whatsapp }}{% else %}
+                {% if selected_conversation.contact %}{{ selected_conversation.contact.name }}{% endif %}
+                {% if selected_customer.whatsapp %}{{ selected_customer.whatsapp }}{% elif selected_conversation.customer.whatsapp %}{{ selected_conversation.customer.whatsapp }}{% endif %}
+              {% endif %}
+            </span>
+          </div>
+          <i data-lucide="message-circle"></i>
+        </header>
+
+        <div class="thread-messages">
+          {% for message in thread %}
+            <article class="message-bubble {{ message.direction }}">
+              <p>{{ message.content|default:"Mensagem sem texto" }}</p>
+              <time datetime="{{ message.created_at|date:'c' }}">
+                {{ message.created_at|date:"d/m/Y H:i" }} · {{ message.get_status_display }}
+              </time>
+            </article>
+          {% empty %}
+            <div class="thread-empty inline">
+              <i data-lucide="message-square-plus"></i>
+              <strong>Nenhuma mensagem ainda</strong>
+              <span>Envie a primeira mensagem para iniciar o historico deste cliente.</span>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if selected_customer %}
+          <form class="message-composer" method="post" action="{% url 'whatsapp:send' selected_customer.pk %}">
+            {% csrf_token %}
+            {% if selected_contact %}<input type="hidden" name="contact" value="{{ selected_contact.pk }}">{% endif %}
+            <textarea name="content" rows="2" placeholder="Digite uma resposta"></textarea>
+            <button class="primary-action" type="submit">
+              <i data-lucide="send"></i>
+              Enviar
+            </button>
+          </form>
+        {% endif %}
+      {% else %}
+        <div class="thread-empty">
+          <i data-lucide="messages-square"></i>
+          <strong>Chat pronto para receber conversas</strong>
+          <span>Quando houver mensagens salvas no modulo WhatsApp, o historico sera exibido aqui.</span>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% endblock %}

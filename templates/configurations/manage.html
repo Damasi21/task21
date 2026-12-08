@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}{{ config.title }} | Configurações{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Configurações</span>
+      <h1>{{ config.title }}</h1>
+      <p>Cadastre, edite ou exclua {{ config.singular }} da empresa selecionada.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'configurations:home' %}">
+      <i data-lucide="arrow-left"></i>
+      <span>Voltar</span>
+    </a>
+  </div>
+
+  <div class="settings-manage-layout">
+    <article class="form-card">
+      <div class="form-section-title">
+        {% if config.lucide_icon %}
+          <i data-lucide="{{ config.lucide_icon }}"></i>
+        {% else %}
+          <img class="settings-title-icon" src="{{ config.icon }}" alt="">
+        {% endif %}
+        <h2>Novo cadastro</h2>
+      </div>
+      <form class="settings-inline-form settings-manage-form" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="config_type" value="{{ config.type }}">
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="name" placeholder="Nome" required data-registration-text autocapitalize="words">
+        {% if "color" in config.fields %}
+          <input type="color" name="color" value="#D3AF37" title="Cor">
+        {% endif %}
+        {% if "email" in config.fields %}
+          <input type="email" name="email" placeholder="E-mail">
+          <input type="text" name="phone" placeholder="Telefone">
+        {% endif %}
+        <button class="settings-save" type="submit">Salvar</button>
+      </form>
+    </article>
+
+    <article class="form-card">
+      <div class="form-section-title">
+        <i data-lucide="list"></i>
+        <h2>Cadastrados</h2>
+      </div>
+      <div class="settings-item-list">
+        {% for item in items %}
+          <form class="settings-item settings-item-wide" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="config_type" value="{{ config.type }}">
+            <input type="hidden" name="item_id" value="{{ item.pk }}">
+            <input type="hidden" name="action" value="update">
+            <input type="text" name="name" value="{{ item.name }}" disabled required data-registration-text autocapitalize="words">
+            {% if "color" in config.fields %}
+              <input type="color" name="color" value="{{ item.color }}" disabled title="Cor">
+            {% endif %}
+            {% if "email" in config.fields %}
+              <input type="email" name="email" value="{{ item.email }}" disabled placeholder="E-mail">
+              <input type="text" name="phone" value="{{ item.phone }}" disabled placeholder="Telefone">
+            {% endif %}
+            <div class="settings-item-actions">
+              <button class="settings-edit" type="button" data-edit-settings>Editar</button>
+              <button class="settings-save" type="submit" hidden>Salvar</button>
+              <button class="settings-delete" type="submit" name="action" value="delete">Excluir</button>
+            </div>
+          </form>
+        {% empty %}
+          <p class="settings-empty">Nenhum cadastro ainda.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

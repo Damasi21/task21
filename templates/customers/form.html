@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if customer %}Editar cliente{% else %}Novo cliente{% endif %} | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Clientes</span>
+      <h1>{% if customer %}Editar cliente{% else %}Novo cliente{% endif %}</h1>
+      <p>Preencha os dados cadastrais, comerciais, localização e contatos.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'customers:list' %}">
+      <i data-lucide="arrow-left"></i>
+      <span>Voltar</span>
+    </a>
+  </div>
+
+  <form class="customer-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <details class="form-card form-accordion" open>
+      <summary class="form-section-title">
+        <i data-lucide="building-2"></i>
+        <h2>Dados principais</h2>
+        <i class="section-chevron" data-lucide="chevron-down"></i>
+      </summary>
+      <div class="form-grid cols-3 customer-main-fields form-section-body">
+        <label>{{ form.customer_type.label }}{{ form.customer_type }}{{ form.customer_type.errors }}</label>
+        <label class="tax-id-field">
+          {{ form.tax_id.label }}
+          <span class="input-with-action">
+            {{ form.tax_id }}
+            <button class="field-action" type="button" data-cnpj-search title="Buscar CNPJ no CNPJ.ws">
+              <i data-lucide="search"></i>
+            </button>
+          </span>
+          <span class="field-hint" data-tax-id-hint>Digite CPF ou CNPJ.</span>
+          {{ form.tax_id.errors }}
+        </label>
+        <label>{{ form.suggested_name.label }}{{ form.suggested_name }}{{ form.suggested_name.errors }}</label>
+        <label class="span-2">{{ form.name.label }}{{ form.name }}{{ form.name.errors }}</label>
+        <label>{{ form.trading_name.label }}{{ form.trading_name }}{{ form.trading_name.errors }}</label>
+      </div>
+    </details>
+
+    <details class="form-card form-accordion" open>
+      <summary class="form-section-title">
+        <i data-lucide="phone"></i>
+        <h2>Contato e comercial</h2>
+        <i class="section-chevron" data-lucide="chevron-down"></i>
+      </summary>
+      <div class="form-grid cols-3 form-section-body">
+        <label>{{ form.phone.label }}{{ form.phone }}{{ form.phone.errors }}</label>
+        <label>{{ form.whatsapp.label }}{{ form.whatsapp }}{{ form.whatsapp.errors }}</label>
+        <label>{{ form.email.label }}{{ form.email }}{{ form.email.errors }}</label>
+        <label>{{ form.website.label }}{{ form.website }}{{ form.website.errors }}</label>
+        <label>{{ form.linkedin.label }}<span class="input-with-action">{{ form.linkedin }}<a class="field-action social-open" data-social-field="id_linkedin" target="_blank" rel="noopener noreferrer" title="Abrir LinkedIn em nova aba" aria-label="Abrir LinkedIn em nova aba"><i data-lucide="external-link"></i></a></span>{{ form.linkedin.errors }}</label>
+        <label>{{ form.instagram.label }}<span class="input-with-action">{{ form.instagram }}<a class="field-action social-open" data-social-field="id_instagram" target="_blank" rel="noopener noreferrer" title="Abrir Instagram em nova aba" aria-label="Abrir Instagram em nova aba"><i data-lucide="external-link"></i></a></span>{{ form.instagram.errors }}</label>
+        <label>{{ form.lead_source.label }}{{ form.lead_source }}{{ form.lead_source.errors }}</label>
+        <label>{{ form.segment.label }}{{ form.segment }}{{ form.segment.errors }}</label>
+        <label>{{ form.salesperson.label }}{{ form.salesperson }}{{ form.salesperson.errors }}</label>
+        <label>{{ form.status.label }}{{ form.status }}{{ form.status.errors }}</label>
+        <label>
+          {{ form.group.label }}{{ form.group }}{{ form.group.errors }}
+          <span class="field-hint">{{ form.group.help_text }} <a href="{% url 'configurations:manage' 'group' %}" target="_blank" rel="noopener">Cadastrar grupos</a></span>
+        </label>
+        <div class="span-2 field-group tag-field">
+          <span class="field-group-label">{{ form.tags.label }}</span>
+          <details class="tag-picker" data-tag-picker>
+            <summary class="tag-picker-control">
+              <span data-tag-summary>Nenhuma tag selecionada</span>
+              <i data-lucide="chevron-down"></i>
+            </summary>
+            <div class="tag-picker-list">
+              {% if form.tags.field.queryset %}
+                <div class="tag-picker-options">
+                  {{ form.tags }}
+                </div>
+              {% else %}
+                <p class="tag-picker-empty">Nenhuma tag cadastrada em Configuracoes.</p>
+              {% endif %}
+            </div>
+          </details>
+          {{ form.tags.errors }}
+        </div>
+      </div>
+    </details>
+
+    <details class="form-card form-accordion" open>
+      <summary class="form-section-title">
+        <i data-lucide="map-pin"></i>
+        <h2>Endereço e mapa</h2>
+        <i class="section-chevron" data-lucide="chevron-down"></i>
+      </summary>
+      <div class="form-grid cols-4 form-section-body">
+        <label>{{ form.postal_code.label }}{{ form.postal_code }}{{ form.postal_code.errors }}</label>
+        <label class="span-2">{{ form.address_line.label }}{{ form.address_line }}{{ form.address_line.errors }}</label>
+        <label>{{ form.street_number.label }}{{ form.street_number }}{{ form.street_number.errors }}</label>
+        <label>{{ form.complement.label }}{{ form.complement }}{{ form.complement.errors }}</label>
+        <label>{{ form.neighborhood.label }}{{ form.neighborhood }}{{ form.neighborhood.errors }}</label>
+        <label>{{ form.city.label }}{{ form.city }}{{ form.city.errors }}</label>
+        <label>{{ form.state.label }}{{ form.state }}{{ form.state.errors }}</label>
+        <label>{{ form.latitude.label }}{{ form.latitude }}{{ form.latitude.errors }}</label>
+        <label>{{ form.longitude.label }}{{ form.longitude }}{{ form.longitude.errors }}</label>
+        <div class="span-4 location-actions">
+          <button class="secondary-action" type="button" data-locate-address data-url="{% url 'maps:locate' %}">
+            <i data-lucide="map-pin"></i>Localizar endereço
+          </button>
+          <span class="field-hint" data-location-hint aria-live="polite">As coordenadas são buscadas após completar o endereço ou ao salvar. Confira a localização no mapa.</span>
+          <small>Localização por <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> / © OpenStreetMap.</small>
+        </div>
+      </div>
+    </details>
+
+    <details class="form-card form-accordion" open>
+      <summary class="form-section-title">
+        <i data-lucide="users"></i>
+        <h2>Contatos do cliente</h2>
+        <i class="section-chevron" data-lucide="chevron-down"></i>
+      </summary>
+
+      <div class="form-section-body">
+        {{ formset.management_form }}
+        <div class="contacts-formset">
+          {% for contact_form in formset %}
+            <div class="contact-row">
+              {% if contact_form.DELETE %}
+                <button class="contact-remove-button" type="button" data-remove-contact aria-label="Remover contato">
+                  <i data-lucide="x"></i>
+                </button>
+              {% endif %}
+              {{ contact_form.id }}
+              <div class="form-grid cols-5">
+                <label>{{ contact_form.name.label }}{{ contact_form.name }}{{ contact_form.name.errors }}</label>
+                <label>{{ contact_form.role.label }}{{ contact_form.role }}{{ contact_form.role.errors }}</label>
+                <label>{{ contact_form.email.label }}{{ contact_form.email }}{{ contact_form.email.errors }}</label>
+                <label>{{ contact_form.phone.label }}{{ contact_form.phone }}{{ contact_form.phone.errors }}</label>
+                <label>{{ contact_form.whatsapp.label }}{{ contact_form.whatsapp }}{{ contact_form.whatsapp.errors }}</label>
+                <label class="span-4">{{ contact_form.notes.label }}{{ contact_form.notes }}{{ contact_form.notes.errors }}</label>
+                <label class="check-line">{{ contact_form.is_primary }} <span>{{ contact_form.is_primary.label }}</span></label>
+                {% if contact_form.DELETE %}
+                  <span class="delete-field">{{ contact_form.DELETE }}</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <template id="empty-contact-form">
+          <div class="contact-row">
+            {% if formset.empty_form.DELETE %}
+              <button class="contact-remove-button" type="button" data-remove-contact aria-label="Remover contato">
+                <i data-lucide="x"></i>
+              </button>
+            {% endif %}
+            {{ formset.empty_form.id }}
+            <div class="form-grid cols-5">
+              <label>{{ formset.empty_form.name.label }}{{ formset.empty_form.name }}</label>
+              <label>{{ formset.empty_form.role.label }}{{ formset.empty_form.role }}</label>
+              <label>{{ formset.empty_form.email.label }}{{ formset.empty_form.email }}</label>
+              <label>{{ formset.empty_form.phone.label }}{{ formset.empty_form.phone }}</label>
+              <label>{{ formset.empty_form.whatsapp.label }}{{ formset.empty_form.whatsapp }}</label>
+              <label class="span-4">{{ formset.empty_form.notes.label }}{{ formset.empty_form.notes }}</label>
+              <label class="check-line">{{ formset.empty_form.is_primary }} <span>{{ formset.empty_form.is_primary.label }}</span></label>
+              {% if formset.empty_form.DELETE %}
+                <span class="delete-field">{{ formset.empty_form.DELETE }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+
+        <button class="inline-action" type="button" data-add-contact>
+          <i data-lucide="plus"></i>
+          <span>Adicionar contato</span>
+        </button>
+      </div>
+    </details>
+
+    <details class="form-card form-accordion" open>
+      <summary class="form-section-title">
+        <i data-lucide="notebook-text"></i>
+        <h2>Observações</h2>
+        <i class="section-chevron" data-lucide="chevron-down"></i>
+      </summary>
+      <div class="form-section-body">
+        <label>{{ form.notes }}{{ form.notes.errors }}</label>
+      </div>
+    </details>
+
+    <div class="form-actions">
+      <a class="secondary-action" href="{% url 'customers:list' %}">Cancelar</a>
+      <button class="primary-action" type="submit">
+        <i data-lucide="save"></i>
+        <span>Salvar cliente</span>
+      </button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/geocoding.js' %}"></script>{% endblock %}

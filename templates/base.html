@@ -1,0 +1,154 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Task21 CRM Comercial{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{% url 'dashboard:home' %}" aria-label="Task21 CRM Comercial">
+        <img src="/media/task21_semfundo.png" alt="Task21 CRM Comercial">
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Menu principal">
+        <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:home' %}">
+          <i data-lucide="home"></i>
+          <span>Início</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'customers' %}active{% endif %}" href="{% url 'customers:list' %}">
+          <i data-lucide="users"></i>
+          <span>Clientes</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'opportunities' and request.resolver_match.url_name != 'kanban' %}active{% endif %}" href="{% url 'opportunities:list' %}">
+          <i data-lucide="filter"></i>
+          <span>Negociação</span>
+        </a>
+        <a class="nav-link" href="{% url 'tasks:list' %}">
+          <i data-lucide="list-checks"></i>
+          <span>Tarefas</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'whatsapp' %}active{% endif %}" href="{% url 'whatsapp:chat' %}">
+          <i data-lucide="message-circle"></i>
+          <span>WhatsApp</span>
+        </a>
+        <a class="nav-link" href="/admin/proposals/proposal/">
+          <i data-lucide="file-text"></i>
+          <span>Propostas</span>
+        </a>
+        <a class="nav-link" href="{% url 'products:list' %}">
+          <i data-lucide="box"></i>
+          <span>Produtos</span>
+        </a>
+        <a class="nav-link" href="{% url 'services:list' %}">
+          <i data-lucide="settings"></i>
+          <span>Serviços</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'maps' %}active{% endif %}" href="{% url 'maps:home' %}">
+          <i data-lucide="map-pin"></i>
+          <span>Mapa</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'kanban' %}active{% endif %}" href="{% url 'opportunities:kanban' %}">
+          <i data-lucide="columns-3"></i>
+          <span>Kanban</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a class="nav-link" href="/admin/reports/savedreport/">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Relatórios</span>
+        </a>
+        <a class="nav-link {% if request.resolver_match.app_name == 'configurations' %}active{% endif %}" href="{% url 'configurations:home' %}">
+          <i data-lucide="settings"></i>
+          <span>Configurações</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <form class="global-search" role="search">
+          <i data-lucide="search"></i>
+          <input type="search" placeholder="Buscar clientes, negociações, tarefas..." aria-label="Buscar">
+        </form>
+
+        <div class="topbar-actions">
+          {% if selected_company %}
+            <a class="company-switcher" href="{% url 'companies:switch' %}">
+              <i data-lucide="building-2"></i>
+              <span>{{ selected_company.name }}</span>
+              <small>Trocar</small>
+            </a>
+          {% endif %}
+          <button class="icon-button has-alert" type="button" aria-label="Notificacoes">
+            <i data-lucide="bell"></i>
+          </button>
+          <button class="icon-button" type="button" aria-label="Ajuda">
+            <i data-lucide="circle-help"></i>
+          </button>
+          <div class="dropdown user-dropdown">
+            <button class="user-menu" type="button" id="user-menu-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Abrir menu do usuário">
+              <span class="avatar">{{ request.user.username|first|upper }}</span>
+              <span>{{ request.user.username }}</span>
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end user-dropdown-menu" aria-labelledby="user-menu-toggle">
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="dropdown-item user-logout" type="submit">
+                  <i data-lucide="log-out"></i>
+                  <span>Sair</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content-area">
+        {% for message in messages %}
+          {% if message.level != DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+            <div class="alert alert-warning" role="alert">{{ message }}</div>
+          {% endif %}
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {% if messages %}
+    <div class="modal fade" id="save-feedback-modal" tabindex="-1" aria-label="Salvo com sucesso" aria-hidden="true" data-feedback-modal>
+      <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content save-success-content">
+          <button type="button" class="btn-close save-success-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          <div class="modal-body save-success-body" role="status">
+            <span class="save-success-icon" aria-hidden="true"><i data-lucide="check"></i></span>
+            {% for message in messages %}
+              {% if message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}
+              <p class="save-success-message">{{ message }}</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div class="save-success-footer">
+            <button type="button" class="save-success-button" data-bs-dismiss="modal">OK</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

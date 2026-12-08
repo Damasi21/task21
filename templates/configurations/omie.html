@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Integração OMIE | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page omie-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Parâmetro</span>
+      <h1>Integração OMIE</h1>
+      <p>Configure as chaves e importe os cadastros da OMIE.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'configurations:parameters' %}">
+      <i data-lucide="arrow-left"></i><span>Voltar</span>
+    </a>
+  </div>
+  <form method="post" class="customer-form">
+    {% csrf_token %}
+    <article class="form-card">
+      <div class="form-section-title"><i data-lucide="key-round"></i><h2>Chaves de acesso</h2></div>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="{{ form.app_key.id_for_label }}">App Key</label>
+          {{ form.app_key }}
+          {% if form.app_key.help_text %}<small>{{ form.app_key.help_text }}</small>{% endif %}
+          {{ form.app_key.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.app_secret.id_for_label }}">App Secret</label>
+          {{ form.app_secret }}
+          {% if form.app_secret.help_text %}<small>{{ form.app_secret.help_text }}</small>{% endif %}
+          {{ form.app_secret.errors }}
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" name="action" value="credentials" class="primary-action"><i data-lucide="save"></i><span>Salvar credenciais</span></button>
+      </div>
+    </article>
+  </form>
+    <article class="form-card">
+      <div class="form-section-title"><i data-lucide="list-checks"></i><h2>Tabelas</h2></div>
+      <div class="omie-tables">
+        <div class="omie-table-row"><div><strong>Clientes</strong><p>Importar somente cadastros com a tag Cliente.</p></div>
+          <button type="button" class="primary-action" id="omie-import-button" {% if not credentials_ready %}disabled{% endif %}><i data-lucide="download"></i><span>Importar clientes</span></button>
+        </div>
+        <div class="omie-table-row"><strong>Produtos</strong><button type="button" class="primary-action" data-catalog-import="products" {% if not credentials_ready %}disabled{% endif %}>Importar produtos</button></div>
+        <div class="omie-table-row"><strong>Serviços</strong><button type="button" class="primary-action" data-catalog-import="services" {% if not credentials_ready %}disabled{% endif %}>Importar serviços</button></div><p>O Omie atualiza os dados cadastrais importados. Redes sociais, observações, vendedor, grupos e etiquetas comerciais permanecem no Task 21. Produtos e serviços são vinculados pelo código Omie; cadastros locais não vinculados são mantidos separados.</p>
+      </div>
+      {% if not credentials_ready %}<p class="omie-import-hint">Salve as credenciais para habilitar a importação.</p>{% endif %}
+      <div id="omie-import-progress" class="omie-import-progress" hidden
+        data-start-url="{% url 'configurations:omie_import_start' %}"
+        data-step-url="{% url 'configurations:omie_import_step' 0 %}">
+        <div class="omie-progress-heading"><strong id="omie-import-label" role="status" aria-live="polite"></strong><span id="omie-import-percent">0%</span></div>
+        <progress id="omie-progress-bar" max="100" value="0" aria-label="Progresso da importação de clientes"></progress>
+        <p id="omie-import-detail"></p>
+        <a href="{% url 'customers:list' %}" id="omie-import-result" hidden>Ver clientes importados</a>
+      </div>
+    </article>
+  {{ import_job|json_script:"omie-import-job" }}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'js/omie.js' %}"></script>{% endblock %}

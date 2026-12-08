@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Início | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="dashboard-hero">
+  <div class="hero-title-row">
+    <div>
+      <h1>Olá, marcelomd21.</h1>
+      <p>Bem-vindo ao Task21. Acompanhe suas principais rotinas e acelere seus resultados.</p>
+    </div>
+    <div class="date-pill">
+      <i data-lucide="calendar-days"></i>
+      <span>Segunda-feira, 29 de setembro de 2026</span>
+    </div>
+  </div>
+
+  <div class="crm-orbit">
+    <a class="feature-card feature-card-left feature-card-blue" href="{% url 'tasks:list' %}">
+      <span class="feature-icon"><img src="/media/tarefas.png" alt=""></span>
+      <span class="feature-copy">
+        <strong>Tarefas</strong>
+        <span>Organize suas atividades<br>e não perca prazos.</span>
+      </span>
+      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
+    </a>
+
+    <a class="feature-card feature-card-left feature-card-gold" href="/admin/proposals/proposal/">
+      <span class="feature-icon"><img src="/media/propostas.png" alt=""></span>
+      <span class="feature-copy">
+        <strong>Propostas</strong>
+        <span>Crie e envie propostas<br>de forma rápida.</span>
+      </span>
+      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
+    </a>
+
+    <a class="crm-center" href="{% url 'customers:overview_list' %}" aria-label="Selecionar cliente para visão 360">
+      <div class="center-disc">
+        <img class="center-logo" src="/media/logo_curto.png" alt="Logo Task21">
+        <strong>Painel 360</strong>
+      </div>
+    </a>
+
+    <a class="feature-card feature-card-right feature-card-green" href="{% url 'maps:home' %}">
+      <span class="feature-icon"><img src="/media/mapa.png" alt=""></span>
+      <span class="feature-copy">
+        <strong>Mapa</strong>
+        <span>Visualize seus clientes<br>no mapa.</span>
+      </span>
+      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
+    </a>
+
+    <a class="feature-card feature-card-right feature-card-purple" href="{% url 'opportunities:kanban' %}">
+      <span class="feature-icon"><img src="/media/kanban.png" alt=""></span>
+      <span class="feature-copy">
+        <strong>Kanban</strong>
+        <span>Acompanhe suas<br>negociações no funil.</span>
+      </span>
+      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
+    </a>
+  </div>
+
+  <div class="metrics-row">
+    <a class="metric-tile" href="{% url 'customers:list' %}">
+      <span class="metric-icon metric-blue"><i data-lucide="users"></i></span>
+      <span class="metric-main">
+        <strong>128</strong>
+        <span>Clientes ativos</span>
+      </span>
+      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 12% <small>vs. mês anterior</small></span>
+    </a>
+    <a class="metric-tile" href="{% url 'opportunities:list' %}">
+      <span class="metric-icon metric-blue"><i data-lucide="filter"></i></span>
+      <span class="metric-main">
+        <strong>42</strong>
+        <span>Negociação</span>
+      </span>
+      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 18% <small>vs. mês anterior</small></span>
+    </a>
+    <a class="metric-tile" href="/admin/proposals/proposal/">
+      <span class="metric-icon metric-blue"><i data-lucide="file-text"></i></span>
+      <span class="metric-main">
+        <strong>17</strong>
+        <span>Propostas enviadas</span>
+      </span>
+      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 25% <small>vs. mês anterior</small></span>
+    </a>
+    <a class="metric-tile" href="{% url 'tasks:list' %}">
+      <span class="metric-icon metric-blue"><i data-lucide="circle-check"></i></span>
+      <span class="metric-main">
+        <strong>56</strong>
+        <span>Tarefas em aberto</span>
+      </span>
+      <span class="metric-trend down"><i data-lucide="arrow-down"></i> 8% <small>vs. mês anterior</small></span>
+    </a>
+  </div>
+</section>
+{% endblock %}

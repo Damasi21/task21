@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Negociações | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+  <div class="module-header"><div><span class="module-eyebrow">Negociação</span><h1>Negociações</h1><p>Acompanhe tarefas, propostas e contatos de cada cliente.</p></div><div class="module-actions"><a class="secondary-action" href="{% url 'opportunities:kanban' %}">Kan Ban</a><a class="primary-action" href="{% url 'opportunities:create' %}"><i data-lucide="plus"></i>Nova negociação</a></div></div>
+  <form method="get" class="module-toolbar"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar negociação ou cliente"></label><button class="secondary-action">Buscar</button></form>
+  <div class="table-panel"><table class="data-table">
+    <thead><tr><th>Número</th><th>Negociação</th><th>Cliente</th><th>Etapa</th><th>Valor previsto</th><th>Vendedor</th><th>Tarefas</th><th>Previsão</th><th></th></tr></thead>
+    <tbody>{% for negotiation in negotiations %}<tr data-negotiation-url="{% url 'opportunities:detail' negotiation.pk %}" tabindex="0" aria-label="Negociação {{ negotiation.number }}: {{ negotiation.title }}. Pressione Enter para abrir." title="Dê um duplo clique para abrir a negociação">
+      <td>{{ negotiation.number }}</td>
+      <td><strong>{{ negotiation.title }}</strong></td>
+      <td><strong>{{ negotiation.customer.suggested_name|default:negotiation.customer.name }}</strong><span>{{ negotiation.customer.trading_name }}</span></td>
+      <td>{{ negotiation.kanban_column|default:'Sem etapa' }}</td>
+      <td>R$ {{ negotiation.amount|floatformat:2 }}</td>
+      <td>{{ negotiation.customer.salesperson|default:'—' }}</td>
+      <td>{{ negotiation.negotiation_tasks|length }}</td>
+      <td>{{ negotiation.expected_close_date|date:'d/m/Y'|default:'—' }}</td>
+      <td><div class="table-actions"><a class="table-link" href="{% url 'opportunities:update' negotiation.pk %}">Editar</a></div></td>
+    </tr>{% empty %}<tr><td colspan="9" class="empty-row">Nenhuma negociação encontrada.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

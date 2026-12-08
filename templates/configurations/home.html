@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Configurações | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header">
+    <div>
+      <span class="module-eyebrow">Configurações</span>
+      <h1>Cadastros do sistema</h1>
+      <p>Configure as listas auxiliares usadas nos clientes e nas rotinas comerciais.</p>
+    </div>
+  </div>
+
+  <div class="settings-card-grid">
+    {% for card in cards %}
+      <a class="settings-card" href="{{ card.url }}">
+        <span class="settings-card-icon">
+          {% if card.lucide_icon %}
+            <i data-lucide="{{ card.lucide_icon }}"></i>
+          {% else %}
+            <img src="{{ card.icon }}" alt="">
+          {% endif %}
+        </span>
+        <span class="settings-card-copy">
+          <strong>{{ card.title }}</strong>
+          <em>{% if card.subtitle %}{{ card.subtitle }}{% else %}{{ card.items|length }} cadastrados{% endif %}</em>
+        </span>
+        <i data-lucide="arrow-up-right"></i>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

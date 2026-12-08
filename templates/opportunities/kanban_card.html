@@ -1,0 +1,16 @@
+<article class="kanban-card" {% if columns %}draggable="true"{% endif %} data-move-url="{% url 'opportunities:move' opportunity.pk %}" data-negotiation-url="{% url 'opportunities:detail' opportunity.pk %}" tabindex="0" title="Dê um duplo clique para abrir a negociação" aria-label="Negociação {{ opportunity.number }}: {{ opportunity.title }}. Pressione Enter para abrir.">
+  <span class="kanban-card-detail">Negociação Nº {{ opportunity.number }}</span>
+  <h3>{{ opportunity.title }}</h3>
+  <p class="kanban-card-client" title="{{ opportunity.customer.suggested_name|default:opportunity.customer.name }}">{{ opportunity.customer.suggested_name|default:opportunity.customer.name }}</p>
+  <strong class="kanban-card-amount">R$ {{ opportunity.amount|floatformat:2 }}</strong>
+  {% if opportunity.customer.salesperson %}<span class="kanban-card-detail">Vendedor: {{ opportunity.customer.salesperson.name }}</span>{% endif %}
+  {% if opportunity.customer.segment %}<span class="kanban-card-detail">{{ opportunity.customer.segment }}</span>{% endif %}
+  {% if opportunity.expected_close_date %}<span class="kanban-card-detail">Previsão: {{ opportunity.expected_close_date|date:'d/m/Y' }}</span>{% endif %}
+  <div class="negotiation-badges"><span>{{ opportunity.negotiation_tasks|length }} tarefa{{ opportunity.negotiation_tasks|length|pluralize:'s' }}</span></div>
+  <details class="negotiation-card-info"><summary>Informações da negociação</summary>
+    <strong>Cliente</strong><p>Status: {{ opportunity.customer.status }}</p>{% if opportunity.customer.group %}<p>Grupo: {{ opportunity.customer.group }}</p>{% endif %}{% if opportunity.kanban_column %}<p>Etapa: {{ opportunity.kanban_column.name }} · {{ opportunity.kanban_column.score }} pontos</p>{% endif %}
+    <strong>Tarefas</strong>{% for task in opportunity.negotiation_tasks %}<p>{{ task.title }} · {{ task.get_status_display }}</p>{% empty %}<p>Nenhuma tarefa.</p>{% endfor %}
+    <strong>Contatos</strong>{% for contact in opportunity.customer.negotiation_contacts %}<div class="negotiation-contact"><span>{{ contact.name }}{% if contact.is_primary %} · Principal{% endif %}</span>{% if contact.whatsapp %}<a class="negotiation-whatsapp" href="{% url 'whatsapp:chat_customer' opportunity.customer_id %}?contact={{ contact.pk }}" draggable="false" aria-label="Abrir WhatsApp de {{ contact.name }}"><i data-lucide="message-circle"></i>WhatsApp</a>{% endif %}</div>{% empty %}<p>Nenhum contato cadastrado.</p>{% endfor %}
+    <a class="table-link" href="{% url 'opportunities:detail' opportunity.pk %}" draggable="false">Abrir negociação</a>
+  </details>
+</article>

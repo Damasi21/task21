@@ -1,0 +1,297 @@
+from django.contrib import messages
+from django.http import JsonResponse, Http404
+from django.db import transaction
+from django.db.models import Max, F
+from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
+from django.urls import reverse
+from apps.common.forms import normalize_registration_text
+
+from apps.companies.utils import get_selected_company, require_selected_company
+from apps.integrations.models import IntegrationConnection, OmieImportJob
+from apps.integrations.omie import advance_job, job_payload
+
+from .forms import OmieConfigurationForm, KanbanColumnForm
+from .models import CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
+
+
+@require_selected_company
+def home(request):
+    company = get_selected_company(request)
+    cards = [
+        {
+            "type": "group",
+            "title": "Grupos",
+            "icon": "/media/grupo.png",
+            "items": CustomerGroup.objects.filter(company=company, is_active=True),
+            "fields": ["name"],
+            "url": reverse("configurations:manage", args=["group"]),
+        },
+        {
+            "type": "status",
+            "title": "Status",
+            "icon": "/media/status.png",
+            "items": CustomerStatus.objects.filter(company=company, is_active=True),
+            "fields": ["name", "color"],
+            "url": reverse("configurations:manage", args=["status"]),
+        },
+        {
+            "type": "segment",
+            "title": "Segmento",
+            "icon": "/media/segmento.png",
+            "items": CustomerSegment.objects.filter(company=company, is_active=True),
+            "fields": ["name"],
+            "url": reverse("configurations:manage", args=["segment"]),
+        },
+        {
+            "type": "tag",
+            "title": "Tags",
+            "icon": "/media/tags.png",
+            "items": CustomerTag.objects.filter(company=company, is_active=True),
+            "fields": ["name", "color"],
+            "url": reverse("configurations:manage", args=["tag"]),
+        },
+        {
+            "type": "salesperson",
+            "title": "Vendedor",
+            "icon": "/media/vendedor.png",
+            "items": Salesperson.objects.filter(company=company, is_active=True),
+            "fields": ["name", "email", "phone"],
+            "url": reverse("configurations:manage", args=["salesperson"]),
+        },
+    ]
+    cards.append({
+        "type": "kanban",
+        "title": "Kan Ban",
+        "icon": "/media/kanban.png",
+        "subtitle": "Colunas e pontuação das etapas",
+        "url": reverse("configurations:kanban"),
+    })
+    cards.append({
+        "type": "parameter",
+        "title": "Parâmetro",
+        "icon": "/media/parametro.png",
+        "subtitle": "Parâmetros do sistema",
+        "url": reverse("configurations:parameters"),
+    })
+    return render(request, "configurations/home.html", {"cards": cards})
+
+
+@require_selected_company
+def parameters(request):
+    return render(request, "configurations/parameters.html")
+
+
+@require_selected_company
+def kanban(request):
+    company = get_selected_company(request)
+    columns = KanbanColumn.objects.filter(company=company, is_active=True)
+    create_form = KanbanColumnForm(instance=KanbanColumn(company=company))
+    edit_form = None
+    edit_id = None
+    if request.method == "POST":
+        with transaction.atomic():
+            # Serialize changes for each company, including the ten-column limit.
+            # A no-op write also acquires the lock on SQLite.
+            type(company).objects.filter(pk=company.pk).update(is_active=F("is_active"))
+            action = request.POST.get("action")
+            if action in ("update", "delete"):
+                item_id = request.POST.get("item_id", "")
+                if not item_id.isdecimal():
+                    raise Http404
+                item = get_object_or_404(columns, pk=item_id)
+                if action == "delete":
+                    item.is_active = False
+                    item.save(update_fields=["is_active", "updated_at"])
+                    return redirect("configurations:kanban")
+                edit_id = item.pk
+                edit_form = KanbanColumnForm(request.POST, instance=item)
+                form = edit_form
+            elif action == "create":
+                create_form = KanbanColumnForm(request.POST, instance=KanbanColumn(company=company))
+                form = create_form
+            else:
+                return redirect("configurations:kanban")
+            valid = form.is_valid()
+            if action == "create" and columns.count() >= 10:
+                form.add_error(None, "O Kan Ban permite no máximo 10 colunas. Edite ou exclua uma coluna para adicionar outra.")
+                valid = False
+            if valid:
+                item = form.save(commit=False)
+                if action == "create":
+                    item.position = (columns.aggregate(last=Max("position"))["last"] or 0) + 1
+                item.save()
+                messages.success(request, "Salvo com sucesso")
+                return redirect("configurations:kanban")
+    rows = []
+    for item in columns:
+        form = edit_form if item.pk == edit_id else KanbanColumnForm(instance=item)
+        if item.pk != edit_id:
+            for field in form.fields.values():
+                field.widget.attrs["disabled"] = True
+        rows.append({"item": item, "form": form, "editing": item.pk == edit_id})
+    return render(request, "configurations/kanban.html", {"create_form": create_form, "rows": rows,
+        "column_count": columns.count(), "limit_reached": columns.count() >= 10})
+
+
+@require_selected_company
+def omie(request):
+    company = get_selected_company(request)
+    connection = IntegrationConnection.objects.filter(company=company, provider="omie", is_active=True).first()
+    credentials = connection.credentials if connection else {}
+    form = OmieConfigurationForm(
+        request.POST if request.method == "POST" else None,
+        credentials=credentials,
+        initial=connection.settings if connection else {},
+    )
+    if request.method == "POST" and form.is_valid():
+        if connection is None:
+            connection = IntegrationConnection(company=company, provider="omie", name="Integração OMIE",
+                status=IntegrationConnection.Status.DISCONNECTED)
+        connection.credentials = {
+            **credentials,
+            **{name: form.cleaned_data[name] for name in ("app_key", "app_secret") if form.cleaned_data[name]},
+        }
+        if request.POST.get("action") != "credentials":
+            connection.settings = {
+                **connection.settings,
+                **{name: form.cleaned_data[name] for name in ("customers", "products", "services")},
+            }
+        connection.save()
+        messages.success(request, "Salvo com sucesso")
+        return redirect("configurations:omie")
+    last_job = OmieImportJob.objects.filter(connection=connection).order_by("-pk").first() if connection else None
+    return render(request, "configurations/omie.html", {"form": form,
+        "credentials_ready": bool(credentials.get("app_key") and credentials.get("app_secret")),
+        "import_job": job_payload(last_job) if last_job else None})
+
+
+@require_selected_company
+@require_POST
+def omie_import_start(request):
+    company = get_selected_company(request)
+    connection = IntegrationConnection.objects.filter(company=company, provider="omie", is_active=True).first()
+    if not connection or not all(connection.credentials.get(key) for key in ("app_key", "app_secret")):
+        return JsonResponse({"error": "Salve App Key e App Secret antes de importar."}, status=400)
+    entity = request.GET.get("entity", "customers")
+    if entity not in ("customers", "products", "services"):
+        return JsonResponse({"error": "Cadastro inválido."}, status=400)
+    job, _ = OmieImportJob.objects.get_or_create(connection=connection, state="pending", defaults={"entity": entity})
+    if job.entity != entity:
+        return JsonResponse({"error": "Conclua a importação em andamento antes de iniciar outra."}, status=409)
+    return JsonResponse(job_payload(job))
+
+
+@require_selected_company
+@require_POST
+def omie_import_step(request, job_id):
+    job = get_object_or_404(OmieImportJob.objects.select_related("connection", "connection__company"),
+        pk=job_id, connection__company=get_selected_company(request), connection__is_active=True, connection__provider="omie")
+    return JsonResponse(job_payload(advance_job(job)))
+
+
+@require_selected_company
+def manage(request, config_type):
+    company = get_selected_company(request)
+    config = _get_config(config_type)
+
+    if not config:
+        return redirect("configurations:home")
+
+    if request.method == "POST":
+        _handle_configuration_post(request, company)
+        return redirect(reverse("configurations:manage", args=[config_type]))
+
+    items = config["model"].objects.filter(company=company, is_active=True)
+    return render(request, "configurations/manage.html", {"config": config, "items": items})
+
+
+def _handle_configuration_post(request, company):
+    config_type = request.POST.get("config_type")
+    action = request.POST.get("action")
+    model = _get_model(config_type)
+
+    if not model:
+        return
+
+    if action == "delete":
+        item = model.objects.filter(company=company, pk=request.POST.get("item_id")).first()
+        if item:
+            item.is_active = False
+            item.save(update_fields=["is_active", "updated_at"])
+        return
+
+    name = normalize_registration_text((request.POST.get("name") or "").strip())
+
+    if not name:
+        return
+
+    if action == "update":
+        item = model.objects.filter(company=company, pk=request.POST.get("item_id")).first()
+        if not item:
+            return
+    else:
+        item = model(company=company)
+
+    item.name = name
+
+    if hasattr(item, "color"):
+        item.color = request.POST.get("color") or "#D3AF37"
+    if isinstance(item, Salesperson):
+        item.email = (request.POST.get("email") or "").strip().lower()
+        item.phone = (request.POST.get("phone") or "").strip()
+
+    item.save()
+
+
+def _get_model(config_type):
+    config = _get_config(config_type)
+    if not config:
+        return None
+    return config["model"]
+
+
+def _get_config(config_type):
+    return {
+        "group": {
+            "type": "group",
+            "title": "Grupos",
+            "singular": "grupo",
+            "lucide_icon": "network",
+            "model": CustomerGroup,
+            "fields": ["name"],
+        },
+        "status": {
+            "type": "status",
+            "title": "Status",
+            "singular": "status",
+            "icon": "/media/status.png",
+            "model": CustomerStatus,
+            "fields": ["name", "color"],
+        },
+        "segment": {
+            "type": "segment",
+            "title": "Segmento",
+            "singular": "segmento",
+            "icon": "/media/segmento.png",
+            "model": CustomerSegment,
+            "fields": ["name"],
+        },
+        "tag": {
+            "type": "tag",
+            "title": "Tags",
+            "singular": "tag",
+            "icon": "/media/tags.png",
+            "model": CustomerTag,
+            "fields": ["name", "color"],
+        },
+        "salesperson": {
+            "type": "salesperson",
+            "title": "Vendedor",
+            "singular": "vendedor",
+            "icon": "/media/vendedor.png",
+            "model": Salesperson,
+            "fields": ["name", "email", "phone"],
+        },
+    }.get(config_type)

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Negociação | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+  <div class="module-header"><div><span class="module-eyebrow">Negociação</span><h1>{% if negotiation.pk %}Editar{% else %}Nova{% endif %} negociação</h1><p>Vincule a negociação ao cliente e escolha sua etapa no Kan Ban.</p></div><a class="secondary-action" href="{% url 'opportunities:list' %}">Voltar</a></div>
+  <form method="post" class="customer-form">{% csrf_token %}
+    <p class="kanban-hint">Número da negociação: {{ negotiation.number }}</p>
+    <article class="form-card">{{ form.non_field_errors }}<div class="form-grid cols-3">
+      {% for field in form %}
+        {% if field.name == 'customer' %}
+          <div class="field-group"><label for="negotiation-customer-display">Cliente</label>{{ field }}
+            <div class="input-with-action"><input id="negotiation-customer-display" class="form-control" value="{{ selected_customer_name }}" placeholder="Clique na lupa para selecionar" readonly>
+              {% if not negotiation.pk %}<button type="button" class="field-action" data-bs-toggle="modal" data-bs-target="#negotiation-customer-modal" aria-label="Procurar cliente" aria-haspopup="dialog"><i data-lucide="search"></i></button>{% endif %}
+            </div>{{ field.errors }}
+          </div>
+        {% else %}<label {% if field.name == 'description' %}class="negotiation-full-field"{% endif %}>{{ field.label }}{{ field }}{{ field.errors }}</label>{% endif %}
+      {% endfor %}
+    </div></article>
+    <div class="form-actions"><button type="submit" class="primary-action"><i data-lucide="save"></i>Salvar</button></div>
+  </form>
+  {% if not negotiation.pk %}
+    <div class="modal fade" id="negotiation-customer-modal" tabindex="-1" aria-labelledby="negotiation-customer-modal-title" aria-hidden="true" data-search-url="{% url 'opportunities:customer_search' %}">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="negotiation-customer-modal-title">Selecionar cliente</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button></div>
+        <div class="modal-body">
+          <form id="negotiation-customer-search" class="module-toolbar"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" placeholder="Nome sugerido, razão social, fantasia ou CNPJ/CPF" aria-label="Buscar cliente"></label><button type="submit" class="secondary-action">Buscar</button></form>
+          <p id="negotiation-customer-status" role="status" aria-live="polite"></p>
+          <div class="table-panel"><table class="data-table"><thead><tr><th>Cliente</th><th>CNPJ/CPF</th><th></th></tr></thead><tbody id="negotiation-customer-results"></tbody></table></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="secondary-action" id="negotiation-customer-previous" disabled>Anterior</button><span id="negotiation-customer-page"></span><button type="button" class="secondary-action" id="negotiation-customer-next" disabled>Próxima</button></div>
+      </div></div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/negotiation-form.js' %}"></script>{% endblock %}

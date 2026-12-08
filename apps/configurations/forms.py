@@ -1,0 +1,49 @@
+from django import forms
+from apps.common.forms import RegistrationTextMixin
+from .models import KanbanColumn
+
+
+class KanbanColumnForm(RegistrationTextMixin, forms.ModelForm):
+    score = forms.IntegerField(label="Pontuação", min_value=0, max_value=2147483647, initial=0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "min": 0, "step": 1}))
+
+    class Meta:
+        model = KanbanColumn
+        fields = ["name", "score"]
+        labels = {"name": "Nome da coluna"}
+        widgets = {"name": forms.TextInput(attrs={"class": "form-control", "placeholder": "Nome da etapa"})}
+
+    def clean_name(self):
+        from apps.common.forms import normalize_registration_text
+        return normalize_registration_text(self.cleaned_data["name"])
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("name") and KanbanColumn.objects.filter(company=self.instance.company, is_active=True,
+            name__iexact=cleaned["name"]).exclude(pk=self.instance.pk).exists():
+            self.add_error("name", "Já existe uma coluna com este nome.")
+        return cleaned
+
+
+class OmieConfigurationForm(forms.Form):
+    app_key = forms.CharField(label="App Key", required=False, max_length=500,
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}))
+    app_secret = forms.CharField(label="App Secret", required=False, max_length=500,
+        widget=forms.PasswordInput(attrs={"class": "form-control", "autocomplete": "new-password"}))
+    customers = forms.BooleanField(label="Clientes", required=False)
+    products = forms.BooleanField(label="Produtos", required=False)
+    services = forms.BooleanField(label="Serviços", required=False)
+
+    def __init__(self, *args, credentials=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.saved_credentials = credentials or {}
+        for name in ("app_key", "app_secret"):
+            if self.saved_credentials.get(name):
+                self.fields[name].help_text = "Chave configurada. Deixe em branco para manter."
+
+    def clean(self):
+        cleaned = super().clean()
+        for name in ("app_key", "app_secret"):
+            if not cleaned.get(name) and not self.saved_credentials.get(name):
+                self.add_error(name, "Informe esta chave.")
+        return cleaned

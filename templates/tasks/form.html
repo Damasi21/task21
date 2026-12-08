@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Registro de tarefa | Task21{% endblock %}
+{% block content %}
+<section class="module-page task-registration-page">
+  <div class="task-registration-header"><div><span class="module-eyebrow">{% if negotiation %}Negociação Nº {{ negotiation.number }} · {{ negotiation.title }}{% else %}Central de tarefas{% endif %}</span><h1>Registro de tarefa</h1></div><a class="secondary-action" href="{{ back }}">Voltar</a></div>
+  <form method="post" class="task-registration-form" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}{{ form.due_at }}{{ form.due_at.errors }}
+    <label class="task-field">{{ form.customer.label }}{{ form.customer }}{{ form.customer.errors }}</label>
+    <label class="task-field">{{ form.title.label }}{{ form.title }}{{ form.title.errors }}</label>
+    <div class="task-schedule-grid"><label class="task-field">{{ form.task_date.label }}{{ form.task_date }}{{ form.task_date.errors }}</label><label class="task-field">{{ form.task_time.label }}{{ form.task_time }}{{ form.task_time.errors }}</label><label class="task-field">{{ form.assigned_to.label }}{{ form.assigned_to }}{{ form.assigned_to.errors }}</label></div>
+    <label class="task-urgent">{{ form.urgent }}<span>Urgente</span></label>{{ form.urgent.errors }}
+    <fieldset class="task-choice-field"><legend>Tipo de tarefa</legend><div class="task-choice-grid task-type-grid">{% for radio in form.task_type %}{% if radio.data.value %}<label class="task-choice">{{ radio.tag }}<span>{% if radio.data.value == 'call' %}<img src="{% get_media_prefix %}chamada-telefonica.png" alt="" width="24" height="24">{% elif radio.data.value == 'whatsapp' %}<img src="{% get_media_prefix %}whatsapp.png" alt="" width="24" height="24">{% elif radio.data.value == 'email' %}<img src="{% get_media_prefix %}email.png" alt="" width="24" height="24">{% elif radio.data.value == 'in_person' %}<img src="{% get_media_prefix %}presencial.png" alt="" width="24" height="24">{% elif radio.data.value == 'meeting' %}<img src="{% get_media_prefix %}reuniao.png" alt="" width="24" height="24">{% endif %}{{ radio.choice_label }}</span></label>{% endif %}{% endfor %}</div>{{ form.task_type.errors }}</fieldset>
+    <fieldset class="task-choice-field"><legend>Resultado</legend><div class="task-choice-grid task-result-grid">{% for radio in form.outcome %}{% if radio.data.value == 'effective' or radio.data.value == 'no_response' or radio.data.value == 'busy' %}<label class="task-choice task-result-choice">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endif %}{% endfor %}</div><div class="task-result-other">{% for radio in form.outcome %}{% if radio.data.value == '' or radio.data.value == 'ineffective' %}<label>{{ radio.tag }} {{ radio.choice_label }}</label>{% endif %}{% endfor %}</div>{{ form.outcome.errors }}<small class="task-field-hint">Efetivo: a atividade atingiu seu objetivo. O resultado é independente da conclusão.</small></fieldset>
+    <div class="task-dictation" data-task-dictation>
+      <div class="task-dictation-header"><label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label><button type="button" class="task-dictation-button" data-dictation-toggle aria-pressed="false" aria-controls="{{ form.description.id_for_label }}" disabled><i data-lucide="mic"></i><span data-dictation-button-label>Ditar descrição</span></button></div>
+      <div class="task-field">{{ form.description }}{{ form.description.errors }}</div>
+      <p class="task-dictation-status" data-dictation-status role="status" aria-live="polite">Verificando disponibilidade do ditado por voz…</p>
+      <p class="task-dictation-preview" data-dictation-preview hidden></p>
+      <small class="task-field-hint">Revise o texto antes de salvar. O navegador pode enviar o áudio ao serviço de reconhecimento de voz; o Task 21 salva apenas o texto.</small>
+    </div>
+    <details class="task-additional" {% if form.opportunity.errors or form.status.errors or form.priority.errors or form.completed_at.errors %}open{% endif %}><summary>Mais informações{% if task.pk %} · {{ task.get_status_display }}{% endif %}</summary><div class="task-schedule-grid"><label class="task-field">{{ form.opportunity.label }}{{ form.opportunity }}{{ form.opportunity.errors }}</label><label class="task-field">{{ form.status.label }}{{ form.status }}{{ form.status.errors }}</label><label class="task-field">{{ form.priority.label }}{{ form.priority }}{{ form.priority.errors }}</label><label class="task-field">{{ form.creation_date.label }}{{ form.creation_date }}</label><label class="task-field">{{ form.completed_at.label }}{{ form.completed_at }}{{ form.completed_at.errors }}</label></div></details>
+    <div class="task-registration-actions"><button class="task-schedule-next" type="submit" name="action" value="schedule_next">Agendar nova tarefa</button><button class="task-save" type="submit" name="action" value="save">Salvar tarefa</button><button class="task-complete" type="submit" name="action" value="complete">Concluir tarefa</button></div><p class="task-action-hint">Agendar nova tarefa salva este registro e abre outro para o mesmo cliente.</p>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}<script src="{% static 'js/task-dictation.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Kan Ban | Task21 CRM Comercial{% endblock %}
+{% block content %}
+<section class="module-page kanban-page">
+  <div class="module-header">
+    <div><span class="module-eyebrow">Negociação</span><h1>Kan Ban</h1><p>Acompanhe suas negociações em cada etapa do funil.</p></div>
+    <div class="module-actions"><a class="primary-action" href="{% url 'opportunities:create' %}"><i data-lucide="plus"></i><span>Nova negociação</span></a><a class="secondary-action" href="{% url 'configurations:kanban' %}"><i data-lucide="settings-2"></i><span>Configurar colunas</span></a></div>
+  </div>
+  <details class="form-card form-accordion kanban-filter-panel" open>
+    <summary class="form-section-title">
+      <i data-lucide="filter"></i><h2>Filtros</h2>
+      <i class="section-chevron" data-lucide="chevron-down"></i>
+    </summary>
+    <form method="get" class="kanban-filters customer-form">
+    <label>Negociação ou cliente<input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Buscar negociação ou cliente"></label>
+    <label>Vendedor<select class="form-control" name="salesperson"><option value="">Todos</option>{% for salesperson in salespeople %}<option value="{{ salesperson.pk }}" {% if filters.salesperson == salesperson.pk|stringformat:'s' %}selected{% endif %}>{{ salesperson.name }}</option>{% endfor %}<option value="__empty__" {% if filters.salesperson == '__empty__' %}selected{% endif %}>Sem vendedor</option></select></label>
+    <label>Segmento<select class="form-control" name="segment"><option value="">Todos</option>{% for segment in segments %}<option {% if filters.segment == segment %}selected{% endif %}>{{ segment }}</option>{% endfor %}<option value="__empty__" {% if filters.segment == '__empty__' %}selected{% endif %}>Sem segmento</option></select></label>
+    <label>Etapa<select class="form-control" name="column"><option value="">Todas</option>{% for column in columns %}<option value="{{ column.pk }}" {% if filters.column == column.pk|stringformat:'s' %}selected{% endif %}>{{ column.name }}</option>{% endfor %}<option value="__empty__" {% if filters.column == '__empty__' %}selected{% endif %}>Sem etapa</option></select></label>
+    <div class="kanban-filter-actions"><button type="submit" class="primary-action"><i data-lucide="filter"></i><span>Filtrar</span></button><a class="secondary-action" href="{% url 'opportunities:kanban' %}">Limpar</a></div>
+    </form>
+  </details>
+  <div class="kanban-summary"><span>{{ total_count }} negocia{{ total_count|pluralize:'ção,ções' }}</span><strong>R$ {{ total_amount|floatformat:2 }}</strong></div>
+  <p class="kanban-error" id="kanban-error" role="alert" hidden></p>
+  <form id="kanban-csrf" hidden>{% csrf_token %}</form>
+  {% if columns %}
+    <p class="kanban-hint">Arraste uma negociação para outra coluna.</p>
+    <div class="kanban-board">
+      {% for lane in board %}
+      <section class="kanban-lane" data-column-id="{{ lane.column.pk }}" aria-label="{{ lane.column.name }}">
+        <div class="kanban-lane-heading"><h2>{{ lane.column.name }}</h2><span>{{ lane.cards|length }}</span></div>
+        <div class="kanban-lane-meta"><span>{{ lane.column.score }} pontos</span><strong>R$ {{ lane.total|floatformat:2 }}</strong></div>
+        <div class="kanban-cards">{% for opportunity in lane.cards %}{% include 'opportunities/kanban_card.html' %}{% empty %}<p class="kanban-empty">Nenhuma negociação nesta etapa.</p>{% endfor %}</div>
+      </section>
+      {% endfor %}
+    </div>
+  {% else %}
+    <article class="form-card"><p>Nenhuma coluna configurada. Cadastre as etapas em <a href="{% url 'configurations:kanban' %}">Configurações → Kan Ban</a>.</p></article>
+  {% endif %}
+  {% if unassigned %}
+    <article class="form-card kanban-unassigned"><div class="form-section-title"><i data-lucide="inbox"></i><h2>Negociações sem etapa · {{ unassigned|length }}</h2></div>
+      <p class="kanban-hint">Arraste para uma coluna ou edite a negociação para definir a etapa.</p>
+      <div class="kanban-unassigned-cards">{% for opportunity in unassigned %}{% include 'opportunities/kanban_card.html' %}{% endfor %}</div>
+    </article>
+  {% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/kanban.js' %}"></script>{% endblock %}

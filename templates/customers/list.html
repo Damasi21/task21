@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes | Task21 CRM Comercial{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header">
+    <div>
+      <span class="module-eyebrow">Clientes</span>
+      <h1>{% if overview_mode %}Visão 360º{% else %}Cadastro de clientes{% endif %}</h1>
+      <p>{% if overview_mode %}Dê dois cliques na linha para abrir a visão 360º do cliente.{% else %}Dê dois cliques na linha para abrir o cadastro do cliente.{% endif %}</p>
+    </div>
+    {% if not overview_mode %}<div class="module-actions">
+      <a class="secondary-action" href="{% url 'customers:spreadsheet_import' %}">
+        <i data-lucide="upload"></i>
+        <span>Importar planilha</span>
+      </a>
+      <a class="primary-action" href="{% url 'customers:create' %}">
+        <i data-lucide="plus"></i>
+        <span>Novo cliente</span>
+      </a>
+    </div>{% endif %}
+  </div>
+
+  <form class="module-toolbar" method="get" id="customer-filters">
+    <label class="search-field">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ query }}" placeholder="Buscar por nome sugerido, razão social, fantasia ou CNPJ/CPF">
+    </label>
+    <button class="secondary-action" type="submit">Buscar</button>
+  </form>
+
+  <div class="table-panel">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th class="table-check">
+            <input type="checkbox" aria-label="Selecionar todos os clientes" data-select-all-customers>
+          </th>
+          <th>Cliente</th>
+          <th>CNPJ/CPF</th>
+          <th>WhatsApp</th>
+          <th>Segmento</th>
+          <th>Vendedor</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+        <tr class="customer-column-filters">
+          <th></th>
+          <th><input type="search" name="client" value="{{ filters.client }}" form="customer-filters" placeholder="Filtrar cliente" aria-label="Filtrar cliente"></th>
+          <th><input type="search" name="tax_id" value="{{ filters.tax_id }}" form="customer-filters" placeholder="CNPJ/CPF" aria-label="Filtrar CNPJ ou CPF"></th>
+          <th><input type="search" name="whatsapp" value="{{ filters.whatsapp }}" form="customer-filters" placeholder="WhatsApp" aria-label="Filtrar WhatsApp"></th>
+          <th><select name="segment" form="customer-filters" aria-label="Filtrar segmento">
+            <option value="">Todos</option>
+            {% for segment in segments %}<option value="{{ segment }}" {% if filters.segment == segment %}selected{% endif %}>{{ segment }}</option>{% endfor %}
+            <option value="__empty__" {% if filters.segment == '__empty__' %}selected{% endif %}>Sem segmento</option>
+          </select></th>
+          <th><select name="salesperson" form="customer-filters" aria-label="Filtrar vendedor">
+            <option value="">Todos</option>
+            {% for id, name in salespeople %}<option value="{{ id }}" {% if filters.salesperson == id|stringformat:'s' %}selected{% endif %}>{{ name }}</option>{% endfor %}
+            <option value="__empty__" {% if filters.salesperson == '__empty__' %}selected{% endif %}>Sem vendedor</option>
+          </select></th>
+          <th><select name="status" form="customer-filters" aria-label="Filtrar status">
+            <option value="">Todos</option>
+            {% for status in statuses %}<option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}
+          </select></th>
+          <th><div class="column-filter-actions">
+            <button type="submit" form="customer-filters" class="table-link">Filtrar</button>
+            <a href="{% if overview_mode %}{% url 'customers:overview_list' %}{% else %}{% url 'customers:list' %}{% endif %}" class="table-link">Limpar</a>
+          </div></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for customer in customers %}
+          <tr data-customer-url="{% if overview_mode %}{% url 'customers:detail' customer.pk %}{% else %}{% url 'customers:update' customer.pk %}{% endif %}" tabindex="0" title="Dê dois cliques ou pressione Enter para abrir {{ customer.name }}">
+            <td class="row-check">
+              <input type="checkbox" name="selected_customers" value="{{ customer.pk }}" aria-label="Selecionar {{ customer.suggested_name|default:customer.name }}" data-customer-checkbox>
+            </td>
+            <td>
+              {% with display_name=customer.suggested_name|default:customer.name %}
+                <strong class="truncate-text" title="{{ display_name }}">{% if display_name|length > 28 %}{{ display_name|slice:':25' }}...{% else %}{{ display_name }}{% endif %}</strong>
+              {% endwith %}
+              <span class="truncate-text" title="{{ customer.trading_name|default:'-' }}">{{ customer.trading_name|default:"-"|truncatechars:35 }}</span>
+            </td>
+            <td>{{ customer.tax_id|default:"-" }}</td>
+            <td>{{ customer.whatsapp|default:"-" }}</td>
+            <td>{{ customer.segment|default:"-" }}</td>
+            <td>{{ customer.salesperson|default:"-" }}</td>
+            <td><span class="status-pill">{{ customer.status }}</span></td>
+            <td class="text-end">
+              {% if not overview_mode %}<div class="table-actions">
+                {% if customer.whatsapp %}
+                  <a class="table-icon-action" href="{% url 'whatsapp:chat_customer' customer.pk %}" title="Abrir chat" aria-label="Abrir chat de {{ customer.suggested_name|default:customer.name }}">
+                    <i data-lucide="message-circle"></i>
+                  </a>
+                {% endif %}
+                <a class="table-link" href="{% url 'customers:detail' customer.pk %}">Visão 360º</a>
+
+                <form class="table-delete-form" method="post" action="{% url 'customers:delete' customer.pk %}" data-confirm-delete="Deseja realmente deletar este cliente?">
+                  {% csrf_token %}
+                  <button class="table-icon-danger" type="submit" title="Excluir cliente" aria-label="Excluir cliente">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                </form>
+              </div>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="empty-row">Nenhum cliente encontrado.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

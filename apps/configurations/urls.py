@@ -1,0 +1,15 @@
+from django.urls import path
+
+from . import views
+
+app_name = "configurations"
+
+urlpatterns = [
+    path("", views.home, name="home"),
+    path("kan-ban/", views.kanban, name="kanban"),
+    path("parametro/", views.parameters, name="parameters"),
+    path("parametro/omie/", views.omie, name="omie"),
+    path("parametro/omie/importar/", views.omie_import_start, name="omie_import_start"),
+    path("parametro/omie/importar/<int:job_id>/", views.omie_import_step, name="omie_import_step"),
+    path("<str:config_type>/", views.manage, name="manage"),
+]

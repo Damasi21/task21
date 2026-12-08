@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Importar clientes | Task21 CRM Comercial{% endblock %}
+{% block content %}
+<section class="module-page">
+  <div class="module-header">
+    <div><span class="module-eyebrow">Clientes</span><h1>Importar planilha</h1><p>Uma linha por cliente, com apenas um contato por linha.</p></div>
+    <a class="secondary-action" href="{% url 'customers:list' %}"><i data-lucide="arrow-left"></i>Voltar</a>
+  </div>
+  <article class="form-card">
+    <h2 class="fs-5">1. Preencha o modelo</h2>
+    <p>O modelo contém todos os campos do cadastro e as colunas de um único contato. Preserve os títulos da primeira linha.</p>
+    <a class="secondary-action" href="{% url 'customers:spreadsheet_template' %}"><i data-lucide="download"></i>Baixar modelo Excel</a>
+    <p class="mt-3">Use os nomes cadastrados em Configurações para status, segmento, vendedor, grupo e tags. Separe várias tags com ponto e vírgula.</p>
+    <p>CNPJ/CPF e CEP devem ser texto para preservar zeros. Latitude e longitude são opcionais; se ficarem vazias, localize o endereço depois no cadastro. O contato será principal, salvo quando a coluna Principal estiver preenchida com Não.</p>
+  </article>
+  <article class="form-card mt-3">
+    <h2 class="fs-5">2. Importe os clientes</h2>
+    <p>Até 1.000 clientes por arquivo .xlsx. Cadastros existentes não são substituídos. Se houver erros, nenhuma linha será importada.</p>
+    {% if errors %}<div class="alert alert-warning" role="alert"><ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label for="spreadsheet" class="mb-2">Planilha de clientes</label>
+      <input class="form-control mb-3" id="spreadsheet" name="spreadsheet" type="file" accept=".xlsx" required>
+      <button class="primary-action" type="submit"><i data-lucide="upload"></i>Importar clientes</button>
+    </form>
+  </article>
+</section>
+{% endblock %}

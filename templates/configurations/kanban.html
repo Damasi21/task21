@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Kan Ban | Configurações{% endblock %}
+
+{% block content %}
+<section class="module-page">
+  <div class="module-header compact">
+    <div>
+      <span class="module-eyebrow">Configurações</span>
+      <h1>Kan Ban</h1>
+      <p>Defina as colunas e a pontuação de cada etapa. Limite de 10 colunas por empresa.</p>
+    </div>
+    <a class="secondary-action" href="{% url 'configurations:home' %}"><i data-lucide="arrow-left"></i><span>Voltar</span></a>
+  </div>
+  <div class="settings-manage-layout">
+    <article class="form-card">
+      <div class="form-section-title"><i data-lucide="columns-3"></i><h2>Nova coluna</h2></div>
+      {{ create_form.non_field_errors }}
+      {% if limit_reached %}<p class="settings-empty">Limite de 10 colunas atingido. Edite ou exclua uma coluna para adicionar outra.</p>{% endif %}
+      <form method="post" class="customer-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <fieldset class="kanban-column-fields" {% if limit_reached %}disabled{% endif %}>
+          <label for="{{ create_form.name.id_for_label }}">Nome da coluna{{ create_form.name }}{{ create_form.name.errors }}</label>
+          <label for="{{ create_form.score.id_for_label }}">Pontuação{{ create_form.score }}{{ create_form.score.errors }}</label>
+          <button type="submit" class="primary-action"><i data-lucide="save"></i><span>Salvar</span></button>
+        </fieldset>
+      </form>
+    </article>
+    <article class="form-card">
+      <div class="form-section-title"><i data-lucide="list"></i><h2>Colunas cadastradas · {{ column_count }}/10</h2></div>
+      <div class="settings-item-list">
+        {% for row in rows %}
+          <form method="post" class="settings-item customer-form kanban-column-item">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" value="{{ row.item.pk }}">
+            <input type="hidden" name="action" value="update">
+            {{ row.form.non_field_errors }}
+            <label for="column-name-{{ row.item.pk }}">Nome da coluna
+              <input type="text" id="column-name-{{ row.item.pk }}" name="name" value="{{ row.form.name.value|default_if_none:'' }}" maxlength="120" required class="form-control" data-registration-text autocapitalize="words" {% if not row.editing %}disabled{% endif %}>
+              {{ row.form.name.errors }}
+            </label>
+            <label for="column-score-{{ row.item.pk }}">Pontuação
+              <input type="number" id="column-score-{{ row.item.pk }}" name="score" value="{{ row.form.score.value|default_if_none:'' }}" min="0" max="2147483647" step="1" required class="form-control" {% if not row.editing %}disabled{% endif %}>
+              {{ row.form.score.errors }}
+            </label>
+            <div class="settings-item-actions">
+              <button class="settings-edit" type="button" data-edit-settings {% if row.editing %}hidden{% endif %}>Editar</button>
+              <button class="settings-save" type="submit" {% if not row.editing %}hidden{% endif %}>Salvar</button>
+              <button class="settings-delete" type="submit" name="action" value="delete" formnovalidate>Excluir</button>
+            </div>
+          </form>
+        {% empty %}<p class="settings-empty">Nenhuma coluna cadastrada ainda.</p>{% endfor %}
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}
