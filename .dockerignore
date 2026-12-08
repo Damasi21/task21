@@ -17,3 +17,9 @@ media/documents
 media/pdfs
 media/attachments
 media/whatsapp
+
+shared
+backups
+private-import
+**/.env
+**/.env.*
