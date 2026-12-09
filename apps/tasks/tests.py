@@ -63,3 +63,19 @@ class TaskRegistrationTests(TestCase):
         metrics = self.client.get(reverse("customers:detail", args=[self.customer.pk])).context["metrics"]
         self.assertEqual(metrics["ineffective"], 1)
         self.assertEqual(metrics["unclassified"], 0)
+
+    def test_task_list_uses_suggested_name_and_separate_columns(self):
+        self.customer.suggested_name = "Nome Comercial"
+        self.customer.save()
+        Task.objects.create(company=self.company, customer=self.customer, title="Confirmar reunião", task_type="meeting", due_at=timezone.now(), status="done")
+        url = reverse("tasks:list")
+        response = self.client.get(url, {"q": "Nome Comercial"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<span class="module-eyebrow">Tarefas</span>', html=True)
+        for column in ("Assunto", "Cliente", "Data da tarefa", "Tipo de tarefa", "Status"):
+            self.assertContains(response, f"<th>{column}</th>", html=True)
+        self.assertContains(response, "Confirmar reunião")
+        self.assertContains(response, "Nome Comercial")
+        self.assertContains(response, "Reunião")
+        self.assertContains(response, "Concluída")
+        self.assertNotContains(self.client.get(url, {"status": "todo"}), "Confirmar reunião")

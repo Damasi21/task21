@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Central de tarefas | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+  <div class="module-header">
+    <div><span class="module-eyebrow">Tarefas</span><h1>Central de tarefas</h1><p>Dê dois cliques na linha para abrir o cadastro da tarefa.</p></div>
+    <div class="module-actions"><a class="primary-action" href="{% url 'tasks:create' %}"><i data-lucide="plus"></i><span>Nova tarefa</span></a></div>
+  </div>
+  <form class="module-toolbar task-list-toolbar" method="get">
+    <label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por assunto, cliente ou responsável" aria-label="Buscar tarefas"></label>
+    <select class="form-control task-status-filter" name="status" aria-label="Filtrar status"><option value="">Todos os status</option>{% for code, label in status_choices %}<option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    <label class="task-mine-filter"><input type="checkbox" name="mine" value="1" {% if mine == '1' %}checked{% endif %}>Minhas tarefas</label>
+    <button class="secondary-action" type="submit">Buscar</button>
+  </form>
+  <div class="table-panel"><table class="data-table">
+    <thead><tr><th>Assunto</th><th>Cliente</th><th>Data da tarefa</th><th>Tipo de tarefa</th><th>Status</th></tr></thead>
+    <tbody>{% for task in tasks %}
+      <tr data-task-url="{% url 'tasks:update' task.pk %}" tabindex="0" title="Dê dois cliques ou pressione Enter para abrir {{ task.title }}">
+        <td><a class="table-link" href="{% url 'tasks:update' task.pk %}">{{ task.title }}</a></td>
+        <td>{% if task.customer %}{{ task.customer.suggested_name|default:task.customer.name }}{% else %}Sem cliente{% endif %}</td>
+        <td>{{ task.due_at|date:'d/m/Y H:i'|default:'Não informada' }}</td>
+        <td>{{ task.get_task_type_display|default:'Não informado' }}</td>
+        <td><span class="status-pill task-status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="empty-row">Nenhuma tarefa encontrada.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="task-list-pagination">
+    {% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;mine={{ mine|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}
+    <span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;mine={{ mine|urlencode }}&amp;page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

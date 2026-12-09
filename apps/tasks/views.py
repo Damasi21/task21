@@ -32,7 +32,10 @@ def workspace(request, pk=None):
         items = items.filter(assigned_to=request.user)
     query = request.GET.get("q", "").strip()
     if query:
-        items = items.filter(Q(title__icontains=query) | Q(customer__name__icontains=query) | Q(assigned_to__username__icontains=query))
+        items = items.filter(Q(title__icontains=query) | Q(customer__name__icontains=query) | Q(customer__suggested_name__icontains=query) | Q(assigned_to__username__icontains=query))
     page = Paginator(items, 30).get_page(request.GET.get("page"))
-    rows = [{"name": x.title, "detail": f"{x.customer or 'Sem cliente'} · {x.get_status_display()} · {x.get_priority_display()} · {x.assigned_to or 'Sem responsável'}", "value": x.due_at, "url": reverse("tasks:update", args=[x.pk])} for x in page]
-    return render(request, "workspace/list.html", {"title": "Central de tarefas", "rows": rows, "page_obj": page, "query": query, "create_url": reverse("tasks:create"), "task_filters": True, "status_choices": Task.Status.choices, "selected_status": status, "mine": request.GET.get("mine", "")})
+    return render(request, "tasks/list.html", {
+        "tasks": page, "page_obj": page, "query": query,
+        "status_choices": Task.Status.choices, "selected_status": status,
+        "mine": request.GET.get("mine", ""),
+    })
