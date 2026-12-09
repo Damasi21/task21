@@ -9,6 +9,15 @@ from apps.common.forms import RegistrationTextMixin
 from .models import Task
 
 
+class NegotiationSelect(forms.Select):
+    def create_option(self, name, value, label, selected, index, subindex=None, attrs=None):
+        option = super().create_option(name, value, label, selected, index, subindex, attrs)
+        instance = getattr(value, "instance", None)
+        if instance is not None and instance.customer_id:
+            option["attrs"]["data-customer-id"] = str(instance.customer_id)
+        return option
+
+
 class TaskForm(RegistrationTextMixin, forms.ModelForm):
     task_date = forms.DateField(label="Data da tarefa", required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     task_time = forms.TimeField(label="Horário", required=False, widget=forms.TimeInput(format="%H:%M", attrs={"type": "time"}))
@@ -20,7 +29,7 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
         model = Task
         fields = ["customer", "title", "assigned_to", "task_type", "outcome", "description", "opportunity", "status", "priority", "due_at", "completed_at"]
         labels = {"title": "Assunto", "customer": "Cliente", "opportunity": "Negociação", "assigned_to": "Responsável", "status": "Situação", "priority": "Prioridade", "due_at": "Prazo", "completed_at": "Data de conclusão da tarefa", "description": "Descrição da tarefa"}
-        widgets = {"task_type": forms.RadioSelect(), "outcome": forms.RadioSelect(),
+        widgets = {"opportunity": NegotiationSelect(attrs={"data-task-opportunity": "true"}), "task_type": forms.RadioSelect(), "outcome": forms.RadioSelect(),
             "due_at": forms.HiddenInput(),
             "completed_at": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "description": forms.Textarea(attrs={"rows": 5, "placeholder": "O que foi tratado e quais os próximos passos"}),
@@ -33,6 +42,7 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
         self.fields["customer"].label_from_instance = lambda obj: obj.suggested_name or obj.name
         self.fields["customer"].empty_label = "Selecione o cliente ou empresa"
         self.fields["opportunity"].queryset = Opportunity.objects.filter(company=company, is_active=True, customer__company=company)
+        self.fields["opportunity"].empty_label = "Sem negociação (relacionamento)"
         self.fields["assigned_to"].queryset = get_user_model().objects.filter(is_active=True).filter(Q(company_memberships__company=company, company_memberships__is_active=True) | Q(pk=user.pk)).distinct()
         self.fields["assigned_to"].required = True
         self.fields["assigned_to"].empty_label = "Selecione"

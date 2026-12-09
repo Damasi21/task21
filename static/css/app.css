@@ -2991,3 +2991,5 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 @media (max-width: 760px) { .task-list-toolbar { flex-wrap: wrap; }.task-list-toolbar .search-field { flex-basis: 100%; }.task-list-toolbar .task-status-filter { max-width: none; flex: 1; } }
 
 .task-status-open { background: #fff1bf; color: #885c06; }.task-status-overdue { background: #fde4e7; color: #b42e3d; }.task-status-future { background: #e4efff; color: #255da9; }
+
+.task-association-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }.task-association-hint { color: #8794a5; font-size: 11px; margin: -12px 0 0; }@media (max-width: 700px) { .task-association-grid { grid-template-columns: 1fr; } }

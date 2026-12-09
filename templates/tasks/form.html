@@ -6,7 +6,11 @@
   <div class="task-registration-header"><div><span class="module-eyebrow">{% if negotiation %}Negociação Nº {{ negotiation.number }} · {{ negotiation.title }}{% else %}Central de tarefas{% endif %}</span><h1>Registro de tarefa</h1></div><a class="secondary-action" href="{{ back }}">Voltar</a></div>
   <form method="post" class="task-registration-form" novalidate>{% csrf_token %}
     {{ form.non_field_errors }}{{ form.due_at }}{{ form.due_at.errors }}
-    <label class="task-field">{{ form.customer.label }}{{ form.customer }}{{ form.customer.errors }}</label>
+    <div class="task-association-grid">
+      <label class="task-field">{{ form.opportunity.label }}{{ form.opportunity }}{{ form.opportunity.errors }}</label>
+      <label class="task-field">{{ form.customer.label }}{{ form.customer }}{{ form.customer.errors }}</label>
+    </div>
+    <p class="task-association-hint" data-task-customer-hint role="status">Selecione uma negociação para preencher o cliente, ou escolha apenas o cliente para uma tarefa de relacionamento.</p>
     <label class="task-field">{{ form.title.label }}{{ form.title }}{{ form.title.errors }}</label>
     <div class="task-schedule-grid"><label class="task-field">{{ form.task_date.label }}{{ form.task_date }}{{ form.task_date.errors }}</label><label class="task-field">{{ form.task_time.label }}{{ form.task_time }}{{ form.task_time.errors }}</label><label class="task-field">{{ form.assigned_to.label }}{{ form.assigned_to }}{{ form.assigned_to.errors }}</label></div>
     <label class="task-urgent">{{ form.urgent }}<span>Urgente</span></label>{{ form.urgent.errors }}
@@ -19,10 +23,10 @@
       <p class="task-dictation-preview" data-dictation-preview hidden></p>
       <small class="task-field-hint">Revise o texto antes de salvar. O navegador pode enviar o áudio ao serviço de reconhecimento de voz; o Task 21 salva apenas o texto.</small>
     </div>
-    <details class="task-additional" {% if form.opportunity.errors or form.status.errors or form.priority.errors or form.completed_at.errors %}open{% endif %}><summary>Mais informações{% if task.pk %} · {{ task.get_status_display }}{% endif %}</summary><div class="task-schedule-grid"><label class="task-field">{{ form.opportunity.label }}{{ form.opportunity }}{{ form.opportunity.errors }}</label><label class="task-field">{{ form.status.label }}{{ form.status }}{{ form.status.errors }}</label><label class="task-field">{{ form.priority.label }}{{ form.priority }}{{ form.priority.errors }}</label><label class="task-field">{{ form.creation_date.label }}{{ form.creation_date }}</label><label class="task-field">{{ form.completed_at.label }}{{ form.completed_at }}{{ form.completed_at.errors }}</label></div></details>
+    <details class="task-additional" {% if form.status.errors or form.priority.errors or form.completed_at.errors %}open{% endif %}><summary>Mais informações{% if task.pk %} · {{ task.get_status_display }}{% endif %}</summary><div class="task-schedule-grid"><label class="task-field">{{ form.status.label }}{{ form.status }}{{ form.status.errors }}</label><label class="task-field">{{ form.priority.label }}{{ form.priority }}{{ form.priority.errors }}</label><label class="task-field">{{ form.creation_date.label }}{{ form.creation_date }}</label><label class="task-field">{{ form.completed_at.label }}{{ form.completed_at }}{{ form.completed_at.errors }}</label></div></details>
     <div class="task-registration-actions"><button class="task-schedule-next" type="submit" name="action" value="schedule_next">Agendar nova tarefa</button><button class="task-save" type="submit" name="action" value="save">Salvar tarefa</button><button class="task-complete" type="submit" name="action" value="complete">Concluir tarefa</button></div><p class="task-action-hint">Agendar nova tarefa salva este registro e abre outro para o mesmo cliente.</p>
   </form>
 </section>
 {% endblock %}
 
-{% block extra_scripts %}<script src="{% static 'js/task-dictation.js' %}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/task-associations.js' %}" defer></script><script src="{% static 'js/task-dictation.js' %}" defer></script>{% endblock %}

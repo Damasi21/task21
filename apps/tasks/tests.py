@@ -110,3 +110,25 @@ class TaskRegistrationTests(TestCase):
         self.assertContains(response, "Atrasada")
         task.refresh_from_db()
         self.assertEqual(task.status, "todo")
+
+    def test_negotiation_precedes_customer_and_can_supply_it_on_save(self):
+        response = self.client.get(reverse("tasks:create"))
+        html = response.content.decode()
+        self.assertLess(html.index('id="id_opportunity"'), html.index('id="id_customer"'))
+        self.assertEqual(html.count('id="id_opportunity"'), 1)
+        self.assertContains(response, 'data-customer-id="' + str(self.customer.pk) + '"')
+        data = {**self.data, "opportunity": self.opportunity.pk}
+        data.pop("customer")  # Disabled auto-filled field is not sent by the browser.
+        self.assertEqual(self.client.post(reverse("tasks:create"), data).status_code, 302)
+        task = Task.objects.get()
+        self.assertEqual((task.opportunity_id, task.customer_id), (self.opportunity.pk, self.customer.pk))
+
+    def test_conflicting_customer_is_rejected_but_relationship_task_is_allowed(self):
+        other = Customer.objects.create(company=self.company, name="Outro Cliente")
+        response = self.client.post(reverse("tasks:create"), {**self.data, "opportunity": self.opportunity.pk, "customer": other.pk})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Task.objects.exists())
+        self.assertEqual(self.client.post(reverse("tasks:create"), self.data).status_code, 302)
+        task = Task.objects.get()
+        self.assertIsNone(task.opportunity_id)
+        self.assertEqual(task.customer_id, self.customer.pk)
