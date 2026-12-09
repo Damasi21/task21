@@ -22,7 +22,9 @@ class HomeJourneyTests(TestCase):
         self.assertEqual(response.status_code,200)
         self.assertContains(response,'class="home-focus"')
         self.assertContains(response,'aria-expanded="false" aria-controls="main-sidebar"')
-        self.assertContains(response,'data-home-menu-backdrop hidden')
+        self.assertNotContains(response,'data-home-menu-backdrop')
+        self.assertNotContains(response,'home-flow-direction')
+        self.assertNotContains(response,'home-step-arrow')
         html=response.content.decode()
         positions=[html.index('class="home-step home-step-'+name+'"') for name in ('one','two','three','four')]
         self.assertEqual(positions,sorted(positions))
