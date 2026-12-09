@@ -20,7 +20,7 @@
         <td>{% if task.customer %}{{ task.customer.suggested_name|default:task.customer.name }}{% else %}Sem cliente{% endif %}</td>
         <td>{{ task.due_at|date:'d/m/Y H:i'|default:'Não informada' }}</td>
         <td>{{ task.get_task_type_display|default:'Não informado' }}</td>
-        <td><span class="status-pill task-status-{{ task.status }}">{{ task.get_status_display }}</span></td>
+        <td>{% with badge=task.display_status %}<span class="status-pill task-status-{{ badge.color }}" title="Situação: {{ task.get_status_display }}">{{ badge.label }}</span>{% endwith %}</td>
       </tr>
     {% empty %}<tr><td colspan="5" class="empty-row">Nenhuma tarefa encontrada.</td></tr>{% endfor %}</tbody>
   </table></div>

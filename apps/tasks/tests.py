@@ -79,3 +79,34 @@ class TaskRegistrationTests(TestCase):
         self.assertContains(response, "Reunião")
         self.assertContains(response, "Concluída")
         self.assertNotContains(self.client.get(url, {"status": "todo"}), "Confirmar reunião")
+
+    def test_deadline_badges_use_local_day_and_preserve_final_states(self):
+        from datetime import timedelta
+        from zoneinfo import ZoneInfo
+        now = datetime(2026, 12, 10, 10, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+        task = Task(status="todo")
+        self.assertEqual(task.get_display_status(now)["color"], "open")
+        task.due_at = now + timedelta(hours=1)
+        self.assertEqual(task.get_display_status(now)["color"], "open")
+        task.due_at = now - timedelta(seconds=1)
+        self.assertEqual(task.get_display_status(now), {"color": "overdue", "label": "Atrasada"})
+        task.status = "done"
+        self.assertEqual(task.get_display_status(now)["color"], "done")
+        task.status = "canceled"
+        self.assertEqual(task.get_display_status(now)["color"], "canceled")
+        task.status = "pending"
+        task.due_at = now + timedelta(days=1)
+        self.assertEqual(task.get_display_status(now), {"color": "future", "label": "Futura"})
+        # UTC midnight is still the same calendar day in São Paulo.
+        now = datetime(2026, 12, 10, 20, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+        task.due_at = now + timedelta(hours=2)
+        self.assertEqual(task.get_display_status(now)["color"], "open")
+
+    def test_task_list_renders_overdue_badge_without_changing_saved_status(self):
+        from datetime import timedelta
+        task = Task.objects.create(company=self.company, customer=self.customer, title="Retorno vencido", status="todo", due_at=timezone.now()-timedelta(hours=1))
+        response = self.client.get(reverse("tasks:list"))
+        self.assertContains(response, "task-status-overdue")
+        self.assertContains(response, "Atrasada")
+        task.refresh_from_db()
+        self.assertEqual(task.status, "todo")

@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from apps.common.models import TenantModel
 
@@ -52,6 +53,24 @@ class Task(TenantModel):
         ]
         verbose_name = "tarefa"
         verbose_name_plural = "tarefas"
+
+    def get_display_status(self, now=None):
+        # Completion/cancellation take precedence over the scheduled date.
+        if self.status == self.Status.DONE:
+            return {"color": "done", "label": self.get_status_display()}
+        if self.status == self.Status.CANCELED:
+            return {"color": "canceled", "label": self.get_status_display()}
+        now = now or timezone.now()
+        if self.due_at:
+            if self.due_at < now:
+                return {"color": "overdue", "label": "Atrasada"}
+            if timezone.localdate(self.due_at) > timezone.localdate(now):
+                return {"color": "future", "label": "Futura"}
+        return {"color": "open", "label": self.get_status_display()}
+
+    @property
+    def display_status(self):
+        return self.get_display_status()
 
     def __str__(self):
         return self.title
