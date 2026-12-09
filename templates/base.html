@@ -12,9 +12,10 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <div class="app-shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="main-sidebar" aria-label="Menu de navegação" {% block sidebar_attributes %}{% endblock %}>
+      {% block sidebar_close %}{% endblock %}
       <a class="brand" href="{% url 'dashboard:home' %}" aria-label="Task21 CRM Comercial">
         <img src="/media/task21_semfundo.png" alt="Task21 CRM Comercial">
       </a>
@@ -74,8 +75,10 @@
       </nav>
     </aside>
 
+    {% block sidebar_overlay %}{% endblock %}
     <div class="main-area">
       <header class="topbar">
+        {% block topbar_leading %}{% endblock %}
         <form class="global-search" role="search">
           <i data-lucide="search"></i>
           <input type="search" placeholder="Buscar clientes, negociações, tarefas..." aria-label="Buscar">

@@ -1,98 +1,30 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block title %}Início | Task21 CRM Comercial{% endblock %}
-
+{% block body_class %}home-focus{% endblock %}
+{% block sidebar_attributes %}inert{% endblock %}
+{% block topbar_leading %}<button class="home-menu-toggle" type="button" aria-label="Abrir menu lateral" aria-expanded="false" aria-controls="main-sidebar" data-home-menu-toggle><i data-lucide="menu"></i><span>Menu</span></button>{% endblock %}
+{% block sidebar_close %}<button class="home-menu-close" type="button" aria-label="Fechar menu lateral" data-home-menu-close><i data-lucide="x"></i></button>{% endblock %}
+{% block sidebar_overlay %}<button class="home-menu-backdrop" type="button" aria-label="Fechar menu lateral" data-home-menu-backdrop hidden tabindex="-1"></button>{% endblock %}
 {% block content %}
-<section class="dashboard-hero">
-  <div class="hero-title-row">
-    <div>
-      <h1>Olá, marcelomd21.</h1>
-      <p>Bem-vindo ao Task21. Acompanhe suas principais rotinas e acelere seus resultados.</p>
-    </div>
-    <div class="date-pill">
-      <i data-lucide="calendar-days"></i>
-      <span>Segunda-feira, 29 de setembro de 2026</span>
-    </div>
+<section class="dashboard-hero home-journey">
+  <div class="hero-title-row"><div><span class="module-eyebrow">Seu dia começa aqui</span><h1>Olá, {{ request.user.first_name|default:request.user.username }}.</h1><p>Escolha o próximo passo e acompanhe cada cliente de perto.</p></div><div class="date-pill"><i data-lucide="calendar-days"></i><span>{% now "l, d \d\e F \d\e Y" %}</span></div></div>
+  <div class="home-flow-heading"><span>Seu fluxo comercial</span><p>Da negociação ao acompanhamento, tudo conectado.</p></div>
+  <div class="home-flow-orbit" aria-label="Fluxo comercial em quatro passos">
+    <div class="home-flow-track" aria-hidden="true"></div>
+    <a class="home-step home-step-one" href="{% url 'opportunities:kanban' %}"><span class="home-step-number">01</span><span class="home-step-icon"><img src="{% get_media_prefix %}kanban.png" alt=""></span><span class="home-step-copy"><small>Comece por aqui</small><strong>Negociações - KanBan</strong><span>Organize suas oportunidades.</span></span><i class="home-step-arrow" data-lucide="arrow-up-right"></i></a>
+    <a class="home-step home-step-two" href="{% url 'tasks:list' %}"><span class="home-step-number">02</span><span class="home-step-icon"><img src="{% get_media_prefix %}tarefas.png" alt=""></span><span class="home-step-copy"><small>Defina a próxima ação</small><strong>Tarefas</strong><span>Mantenha cada retorno em dia.</span></span><i class="home-step-arrow" data-lucide="arrow-up-right"></i></a>
+    <a class="home-step home-step-three" href="/admin/proposals/proposal/"><span class="home-step-number">03</span><span class="home-step-icon"><img src="{% get_media_prefix %}propostas.png" alt=""></span><span class="home-step-copy"><small>Apresente sua solução</small><strong>Propostas</strong><span>Transforme conversas em vendas.</span></span><i class="home-step-arrow" data-lucide="arrow-up-right"></i></a>
+    <a class="home-step home-step-four" href="{% url 'maps:home' %}"><span class="home-step-number">04</span><span class="home-step-icon"><img src="{% get_media_prefix %}mapa.png" alt=""></span><span class="home-step-copy"><small>Amplie sua visão</small><strong>Mapas</strong><span>Veja onde estão seus clientes.</span></span><i class="home-step-arrow" data-lucide="arrow-up-right"></i></a>
+    <a class="crm-center home-360" href="{% url 'customers:overview_list' %}" aria-label="Selecionar cliente para visão 360"><div class="center-disc"><img class="center-logo" src="{% get_media_prefix %}logo_curto.png" alt="Logo Task21"><strong>Visão 360º</strong><span>O cliente no centro de tudo</span><small>Abrir visão do cliente <i data-lucide="arrow-right"></i></small></div></a>
+    <span class="home-flow-direction home-flow-top" aria-hidden="true">01 <i data-lucide="arrow-right"></i> 02</span><span class="home-flow-direction home-flow-right" aria-hidden="true"><i data-lucide="arrow-down"></i></span><span class="home-flow-direction home-flow-bottom" aria-hidden="true">04 <i data-lucide="arrow-left"></i> 03</span><span class="home-flow-direction home-flow-left" aria-hidden="true"><i data-lucide="corner-up-right"></i></span>
   </div>
-
-  <div class="crm-orbit">
-    <a class="feature-card feature-card-left feature-card-blue" href="{% url 'tasks:list' %}">
-      <span class="feature-icon"><img src="/media/tarefas.png" alt=""></span>
-      <span class="feature-copy">
-        <strong>Tarefas</strong>
-        <span>Organize suas atividades<br>e não perca prazos.</span>
-      </span>
-      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
-    </a>
-
-    <a class="feature-card feature-card-left feature-card-gold" href="/admin/proposals/proposal/">
-      <span class="feature-icon"><img src="/media/propostas.png" alt=""></span>
-      <span class="feature-copy">
-        <strong>Propostas</strong>
-        <span>Crie e envie propostas<br>de forma rápida.</span>
-      </span>
-      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
-    </a>
-
-    <a class="crm-center" href="{% url 'customers:overview_list' %}" aria-label="Selecionar cliente para visão 360">
-      <div class="center-disc">
-        <img class="center-logo" src="/media/logo_curto.png" alt="Logo Task21">
-        <strong>Painel 360</strong>
-      </div>
-    </a>
-
-    <a class="feature-card feature-card-right feature-card-green" href="{% url 'maps:home' %}">
-      <span class="feature-icon"><img src="/media/mapa.png" alt=""></span>
-      <span class="feature-copy">
-        <strong>Mapa</strong>
-        <span>Visualize seus clientes<br>no mapa.</span>
-      </span>
-      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
-    </a>
-
-    <a class="feature-card feature-card-right feature-card-purple" href="{% url 'opportunities:kanban' %}">
-      <span class="feature-icon"><img src="/media/kanban.png" alt=""></span>
-      <span class="feature-copy">
-        <strong>Negociações - KanBan</strong>
-        <span>Acompanhe suas<br>negociações no funil.</span>
-      </span>
-      <span class="feature-arrow"><i data-lucide="arrow-right"></i></span>
-    </a>
-  </div>
-
-  <div class="metrics-row">
-    <a class="metric-tile" href="{% url 'customers:list' %}">
-      <span class="metric-icon metric-blue"><i data-lucide="users"></i></span>
-      <span class="metric-main">
-        <strong>128</strong>
-        <span>Clientes ativos</span>
-      </span>
-      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 12% <small>vs. mês anterior</small></span>
-    </a>
-    <a class="metric-tile" href="{% url 'opportunities:list' %}">
-      <span class="metric-icon metric-blue"><i data-lucide="filter"></i></span>
-      <span class="metric-main">
-        <strong>42</strong>
-        <span>Negociação</span>
-      </span>
-      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 18% <small>vs. mês anterior</small></span>
-    </a>
-    <a class="metric-tile" href="/admin/proposals/proposal/">
-      <span class="metric-icon metric-blue"><i data-lucide="file-text"></i></span>
-      <span class="metric-main">
-        <strong>17</strong>
-        <span>Propostas enviadas</span>
-      </span>
-      <span class="metric-trend up"><i data-lucide="arrow-up"></i> 25% <small>vs. mês anterior</small></span>
-    </a>
-    <a class="metric-tile" href="{% url 'tasks:list' %}">
-      <span class="metric-icon metric-blue"><i data-lucide="circle-check"></i></span>
-      <span class="metric-main">
-        <strong>56</strong>
-        <span>Tarefas em aberto</span>
-      </span>
-      <span class="metric-trend down"><i data-lucide="arrow-down"></i> 8% <small>vs. mês anterior</small></span>
-    </a>
+  <div class="home-metrics">
+    <a href="{% url 'customers:list' %}"><i data-lucide="users"></i><div><strong>{{ counts.customers }}</strong><span>Clientes cadastrados</span></div><i data-lucide="chevron-right"></i></a>
+    <a href="{% url 'opportunities:list' %}"><i data-lucide="handshake"></i><div><strong>{{ counts.negotiations }}</strong><span>Negociações</span></div><i data-lucide="chevron-right"></i></a>
+    <a href="/admin/proposals/proposal/"><i data-lucide="file-text"></i><div><strong>{{ counts.proposals }}</strong><span>Propostas enviadas</span></div><i data-lucide="chevron-right"></i></a>
+    <a href="{% url 'tasks:list' %}"><i data-lucide="clipboard-list"></i><div><strong>{{ counts.tasks }}</strong><span>Tarefas em aberto</span></div><i data-lucide="chevron-right"></i></a>
   </div>
 </section>
 {% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/home-menu.js' %}" defer></script>{% endblock %}
