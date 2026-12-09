@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Kan Ban | Task21 CRM Comercial{% endblock %}
+{% block title %}Negociações - KanBan | Task21 CRM Comercial{% endblock %}
 {% block content %}
 <section class="module-page kanban-page">
   <div class="module-header">
-    <div><span class="module-eyebrow">Negociação</span><h1>Kan Ban</h1><p>Acompanhe suas negociações em cada etapa do funil.</p></div>
+    <div><span class="module-eyebrow">Negociação</span><h1>Negociações - KanBan</h1><p>Acompanhe suas negociações em cada etapa do funil.</p></div>
     <div class="module-actions"><a class="primary-action" href="{% url 'opportunities:create' %}"><i data-lucide="plus"></i><span>Nova negociação</span></a><a class="secondary-action" href="{% url 'configurations:kanban' %}"><i data-lucide="settings-2"></i><span>Configurar colunas</span></a></div>
   </div>
   <details class="form-card form-accordion kanban-filter-panel" open>

@@ -2,7 +2,7 @@
 {% block title %}Negociações | Task21{% endblock %}
 {% block content %}
 <section class="module-page">
-  <div class="module-header"><div><span class="module-eyebrow">Negociação</span><h1>Negociações</h1><p>Acompanhe tarefas, propostas e contatos de cada cliente.</p></div><div class="module-actions"><a class="secondary-action" href="{% url 'opportunities:kanban' %}">Kan Ban</a><a class="primary-action" href="{% url 'opportunities:create' %}"><i data-lucide="plus"></i>Nova negociação</a></div></div>
+  <div class="module-header"><div><span class="module-eyebrow">Negociação</span><h1>Negociações</h1><p>Acompanhe tarefas, propostas e contatos de cada cliente.</p></div><div class="module-actions"><a class="secondary-action" href="{% url 'opportunities:kanban' %}">Negociações - KanBan</a><a class="primary-action" href="{% url 'opportunities:create' %}"><i data-lucide="plus"></i>Nova negociação</a></div></div>
   <form method="get" class="module-toolbar"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar negociação ou cliente"></label><button class="secondary-action">Buscar</button></form>
   <div class="table-panel"><table class="data-table">
     <thead><tr><th>Número</th><th>Negociação</th><th>Cliente</th><th>Etapa</th><th>Valor previsto</th><th>Vendedor</th><th>Tarefas</th><th>Previsão</th><th></th></tr></thead>
