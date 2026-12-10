@@ -42,7 +42,8 @@ class NegotiationTests(TestCase):
                 self.assertEqual(self.item.days_since_creation, 9)
                 response = self.client.get(self.detail)
                 self.assertContains(response, "9 dias")
-                self.assertContains(response, "01/12/2026")
+                self.assertContains(response, "Tempo de negociação")
+                self.assertNotContains(response, "Incluída em")
                 self.assertContains(response, "Não informada")
             with patch("apps.opportunities.models.timezone.now", return_value=created):
                 self.assertEqual(self.item.days_since_creation, 0)

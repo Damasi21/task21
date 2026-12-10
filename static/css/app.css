@@ -3021,3 +3021,8 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 .temperature-warm { background:#fff3d6; color:#895800; }
 .temperature-hot { background:#ffebe7; color:#af3120; }
 .temperature-unset { background:#edf1f6; color:#53647a; }
+.kanban-card-progress { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:12px 0; }
+.kanban-card-progress .negotiation-temperature { font-size:12px; }
+.kanban-card-age { display:flex; flex-direction:column; gap:3px; }
+.kanban-card-age small { color:#64748b; font-size:11px; }
+.kanban-card-age strong { font-size:14px; }

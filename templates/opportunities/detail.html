@@ -7,7 +7,7 @@
   <article class="form-card negotiation-client-top">
     <div class="negotiation-summary">
       <div><small>Temperatura</small><span class="negotiation-temperature temperature-{{ negotiation.temperature|default:'unset' }}">{{ negotiation.get_temperature_display|default:'Não informada' }}</span><a class="table-link" href="{% url 'opportunities:update' negotiation.pk %}">Alterar</a></div>
-      <div><small>Tempo desde a inclusão</small><strong>{{ negotiation.days_since_creation }} dia{{ negotiation.days_since_creation|pluralize:'s' }}</strong><small>Incluída em {{ negotiation.created_at|date:'d/m/Y' }} · até hoje</small></div>
+      <div><small>Tempo de negociação</small><strong>{{ negotiation.days_since_creation }} dia{{ negotiation.days_since_creation|pluralize:'s' }}</strong></div>
     </div>
     <div class="form-section-title"><i data-lucide="building-2"></i><h2>{{ negotiation.customer.suggested_name|default:negotiation.customer.name }}</h2></div>
     <div class="negotiation-client-data"><div><small>Nome fantasia</small><strong>{{ negotiation.customer.trading_name|default:'Não informado' }}</strong></div><div><small>CNPJ/CPF</small><strong>{{ negotiation.customer.tax_id|default:'Não informado' }}</strong></div><div><small>Status</small><strong>{{ negotiation.customer.status }}</strong></div>{% if negotiation.customer.group %}<div><small>Grupo</small><strong>{{ negotiation.customer.group }}</strong></div>{% endif %}<div><small>Vendedor</small><strong>{{ negotiation.customer.salesperson|default:'Não informado' }}</strong></div><div><small>Segmento</small><strong>{{ negotiation.customer.segment|default:'Não informado' }}</strong></div></div>

@@ -3,6 +3,10 @@
   <h3>{{ opportunity.title }}</h3>
   <p class="kanban-card-client" title="{{ opportunity.customer.suggested_name|default:opportunity.customer.name }}">{{ opportunity.customer.suggested_name|default:opportunity.customer.name }}</p>
   <strong class="kanban-card-amount">R$ {{ opportunity.amount|floatformat:2 }}</strong>
+  <div class="kanban-card-progress">
+    <span class="negotiation-temperature temperature-{{ opportunity.temperature|default:'unset' }}" aria-label="Temperatura: {{ opportunity.get_temperature_display|default:'Não informada' }}">{{ opportunity.get_temperature_display|default:'Não informada' }}</span>
+    <div class="kanban-card-age"><small>Tempo de negociação</small><strong>{{ opportunity.days_since_creation }} dia{{ opportunity.days_since_creation|pluralize:'s' }}</strong></div>
+  </div>
   {% if opportunity.customer.salesperson %}<span class="kanban-card-detail">Vendedor: {{ opportunity.customer.salesperson.name }}</span>{% endif %}
   {% if opportunity.customer.segment %}<span class="kanban-card-detail">{{ opportunity.customer.segment }}</span>{% endif %}
   {% if opportunity.expected_close_date %}<span class="kanban-card-detail">Previsão: {{ opportunity.expected_close_date|date:'d/m/Y' }}</span>{% endif %}
