@@ -1,10 +1,16 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from apps.common.models import TenantModel
 
 
 class Opportunity(TenantModel):
+    class Temperature(models.TextChoices):
+        COLD = "cold", "Frio"
+        WARM = "warm", "Morno"
+        HOT = "hot", "Quente"
+
     class Stage(models.TextChoices):
         NEW = "new", "Novo"
         QUALIFICATION = "qualification", "Qualificacao"
@@ -17,6 +23,7 @@ class Opportunity(TenantModel):
     contact = models.ForeignKey("contacts.Contact", on_delete=models.SET_NULL, blank=True, null=True, related_name="opportunities")
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, blank=True, null=True, related_name="opportunities")
     title = models.CharField(max_length=180)
+    temperature = models.CharField("Temperatura", max_length=10, choices=Temperature.choices, blank=True, default="")
     stage = models.CharField(max_length=30, choices=Stage.choices, default=Stage.NEW)
     kanban_column = models.ForeignKey("configurations.KanbanColumn", on_delete=models.SET_NULL,
         blank=True, null=True, related_name="opportunities")
@@ -38,6 +45,12 @@ class Opportunity(TenantModel):
 
     def __str__(self):
         return f"{self.number} - {self.title}" if self.pk else self.title
+
+    @property
+    def days_since_creation(self):
+        if not self.created_at:
+            return 0
+        return max(0, (timezone.localdate() - timezone.localdate(self.created_at)).days)
 
     @property
     def number(self):

@@ -6,6 +6,7 @@
   <div class="module-header"><div><span class="module-eyebrow">Negociação</span><h1>{% if negotiation.pk %}Editar{% else %}Nova{% endif %} negociação</h1><p>Vincule a negociação ao cliente e escolha sua etapa no Kan Ban.</p></div><a class="secondary-action" href="{% url 'opportunities:list' %}">Voltar</a></div>
   <form method="post" class="customer-form">{% csrf_token %}
     <p class="kanban-hint">Número da negociação: {{ negotiation.number }}</p>
+    {% if negotiation.pk %}<p class="kanban-hint">Incluída em {{ negotiation.created_at|date:'d/m/Y' }} · {{ negotiation.days_since_creation }} dia{{ negotiation.days_since_creation|pluralize:'s' }} desde a inclusão até hoje.</p>{% endif %}
     <article class="form-card">{{ form.non_field_errors }}<div class="form-grid cols-3">
       {% for field in form %}
         {% if field.name == 'customer' %}

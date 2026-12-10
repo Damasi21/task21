@@ -21,7 +21,7 @@ class NegotiationForm(RegistrationTextMixin, forms.ModelForm):
 
     class Meta:
         model = Opportunity
-        fields = ["title", "customer", "kanban_column", "amount", "expected_close_date", "description"]
+        fields = ["title", "customer", "temperature", "kanban_column", "amount", "expected_close_date", "description"]
         labels = {"title": "Nome da negociação", "kanban_column": "Etapa do Kan Ban", "expected_close_date": "Previsão de fechamento", "description": "Informações da negociação"}
         widgets = {"expected_close_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}), "description": forms.Textarea(attrs={"rows": 4})}
 

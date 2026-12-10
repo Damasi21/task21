@@ -1,4 +1,6 @@
 from datetime import timedelta
+from datetime import datetime, timezone as datetime_timezone
+from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -14,6 +16,37 @@ from .models import Opportunity
 
 
 class NegotiationTests(TestCase):
+    def test_temperature_can_be_saved_changed_and_rejects_unknown_values(self):
+        url = reverse("opportunities:update", args=[self.item.pk])
+        data = {"title": self.item.title, "customer": self.customer.pk, "amount": "10", "temperature": "hot"}
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.temperature, "hot")
+        self.assertContains(self.client.get(self.detail), "Quente")
+        data["temperature"] = "unknown"
+        self.assertEqual(self.client.post(url, data).status_code, 200)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.temperature, "hot")
+        data["temperature"] = "cold"
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.temperature, "cold")
+
+    def test_age_uses_local_calendar_dates_and_original_inclusion(self):
+        with timezone.override("America/Sao_Paulo"):
+            # UTC December 2 is still December 1 in São Paulo.
+            created = datetime(2026, 12, 2, 1, tzinfo=datetime_timezone.utc)
+            Opportunity.objects.filter(pk=self.item.pk).update(created_at=created)
+            self.item.refresh_from_db()
+            with patch("apps.opportunities.models.timezone.now", return_value=datetime(2026, 12, 10, 15, tzinfo=datetime_timezone.utc)):
+                self.assertEqual(self.item.days_since_creation, 9)
+                response = self.client.get(self.detail)
+                self.assertContains(response, "9 dias")
+                self.assertContains(response, "01/12/2026")
+                self.assertContains(response, "Não informada")
+            with patch("apps.opportunities.models.timezone.now", return_value=created):
+                self.assertEqual(self.item.days_since_creation, 0)
+
     def setUp(self):
         self.company = Company.objects.create(name="Negociações")
         self.other = Company.objects.create(name="Outra")

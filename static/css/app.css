@@ -3010,3 +3010,14 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 @media (prefers-reduced-motion: reduce) { .home-focus .main-area { transition: none; } }
 
 .overview-scope-tabs { display: flex; align-items: center; gap: 5px; width: fit-content; background: #eaf0f7; padding: 5px; border-radius: 11px; margin: 0 0 22px; }.overview-scope-tabs a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; color: #6e829f; font-size: 13px; font-weight: 600; border-radius: 8px; text-decoration: none; }.overview-scope-tabs a svg { width: 17px; height: 17px; }.overview-scope-tabs a.is-active { color: #1d3e66; background: #fff; box-shadow: 0 2px 6px #1936540d; }.overview-scope-tabs a:focus-visible { outline: 2px solid #bd974b; outline-offset: 2px; }.overview-membership { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: 14px 0 20px; color: #8291a6; font-size: 12px; line-height: 1.6; }.overview-membership > svg { width: 16px; height: 16px; }.overview-membership a { color: #557eb8; }.group-members-panel { margin-bottom: 20px; scroll-margin-top: 20px; }
+
+/* Negotiation temperature and age, alongside the customer summary. */
+.negotiation-summary { display:flex; flex-wrap:wrap; gap:24px 48px; padding-bottom:20px; margin-bottom:20px; border-bottom:1px solid #e3eaf3; }
+.negotiation-summary > div { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.negotiation-summary > div > small:first-child { flex-basis:100%; color:#64748b; font-weight:600; }
+.negotiation-summary small { color:#64748b; }
+.negotiation-temperature { display:inline-flex; padding:5px 13px; border-radius:999px; font-weight:700; }
+.temperature-cold { background:#e8f2ff; color:#245ea5; }
+.temperature-warm { background:#fff3d6; color:#895800; }
+.temperature-hot { background:#ffebe7; color:#af3120; }
+.temperature-unset { background:#edf1f6; color:#53647a; }
