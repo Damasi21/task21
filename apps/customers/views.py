@@ -205,28 +205,36 @@ def _customer_form(request, customer=None):
 
 @require_selected_company
 def customer_detail(request, pk):
-    from decimal import Decimal
-    from django.db.models import Count, Sum
-    from apps.opportunities.models import Opportunity
-    from apps.proposals.models import Proposal
-    from apps.tasks.models import Task
-    from apps.interactions.models import Interaction
+    from .overview import overview_context
     company = get_selected_company(request)
     customer = get_object_or_404(Customer.objects.select_related("salesperson", "group"), pk=pk, company=company, is_active=True)
-    negotiations = Opportunity.objects.filter(company=company, customer=customer, is_active=True)
-    proposals = Proposal.objects.filter(company=company, customer=customer, is_active=True)
-    tasks = Task.objects.filter(company=company, customer=customer, is_active=True)
-    money = negotiations.aggregate(total=Sum("amount"), won=Sum("amount", filter=Q(stage="won")), lost=Sum("amount", filter=Q(stage="lost")), open=Sum("amount", filter=~Q(stage__in=["won", "lost"])))
-    counts = tasks.aggregate(total=Count("pk"), done=Count("pk", filter=Q(status="done")), effective=Count("pk", filter=Q(status="done", outcome="effective")), ineffective=Count("pk", filter=Q(status="done", outcome__in=["ineffective", "no_response", "busy"])), unclassified=Count("pk", filter=Q(status="done", outcome="")))
-    done = counts["done"]
-    metrics = {**counts, **{key + "_amount": value or Decimal("0") for key, value in money.items()}, "proposal_count": proposals.count(), "negotiation_count": negotiations.count()}
-    metrics["completion_percent"] = round(100 * done / counts["total"]) if counts["total"] else 0
-    metrics["effective_percent"] = round(100 * counts["effective"] / done) if done else 0
-    metrics["classified_percent"] = round(100 * (counts["effective"] + counts["ineffective"]) / done) if done else 0
-    return render(request, "customers/detail.html", {
-        "customer": customer, "metrics": metrics,
-        "contacts": customer.contacts.filter(company=company, is_active=True),
-        "negotiations": negotiations.select_related("kanban_column"),
-        "proposals": proposals, "tasks": tasks.select_related("assigned_to"),
-        "interactions": Interaction.objects.filter(company=company, customer=customer, is_active=True)[:100],
-    })
+    context = overview_context(company, Customer.objects.filter(company=company, pk=customer.pk, is_active=True))
+    context["customer"] = customer
+    return render(request, "customers/detail.html", context)
+
+
+@require_selected_company
+def overview_groups(request):
+    from django.core.paginator import Paginator
+    from django.db.models import Count
+    from apps.configurations.models import CustomerGroup
+    company = get_selected_company(request)
+    query = request.GET.get("q", "").strip()
+    groups = CustomerGroup.objects.filter(company=company, is_active=True).annotate(
+        member_count=Count("customers", filter=Q(customers__company=company, customers__is_active=True))).order_by("name", "pk")
+    if query:
+        groups = groups.filter(name__icontains=query)
+    page = Paginator(groups, 30).get_page(request.GET.get("page"))
+    return render(request, "customers/overview_groups.html", {"groups": page, "page_obj": page, "query": query, "group_mode": True})
+
+
+@require_selected_company
+def group_detail(request, pk):
+    from apps.configurations.models import CustomerGroup
+    from .overview import overview_context
+    company = get_selected_company(request)
+    group = get_object_or_404(CustomerGroup, company=company, pk=pk, is_active=True)
+    members = Customer.objects.filter(company=company, group=group, is_active=True).order_by("suggested_name", "name", "pk")
+    context = overview_context(company, members)
+    context.update(group=group, members=members, group_mode=True)
+    return render(request, "customers/group_detail.html", context)

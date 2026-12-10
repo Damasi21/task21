@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Visão 360º · {{ group.name }} | Task21{% endblock %}
+{% block content %}
+<section class="module-page customer-360">
+  <div class="module-header"><div><span class="module-eyebrow">Relacionamento com o grupo</span><h1>Visão 360º do grupo</h1><p>Empresas atualmente vinculadas · registros ativos · período completo</p></div><a class="secondary-action" href="{% url 'customers:overview_groups' %}"><i data-lucide="arrow-left"></i>Selecionar outro grupo</a></div>
+  {% include "customers/overview_tabs.html" %}
+  <article class="client-overview-card group-overview-card">
+    <div class="client-identity"><div class="client-avatar client-avatar-placeholder"><i data-lucide="network"></i></div><div><span class="overview-label">Grupo de empresas</span><h2>{{ group.name }}</h2><p>Relacionamento consolidado</p></div></div>
+    <div class="client-facts"><div><span class="overview-label">Empresas vinculadas</span><strong>{{ metrics.customer_count }}</strong></div><div><span class="overview-label">Negociações</span><strong>{{ metrics.negotiation_count }}</strong></div><div><span class="overview-label">Tarefas atrasadas</span><strong>{{ metrics.overdue }}</strong></div></div>
+    <div class="client-overview-actions"><a class="secondary-action" href="#group-members"><i data-lucide="building-2"></i>Ver empresas</a></div>
+  </article>
+  <p class="overview-membership">O histórico pertence a cada cliente. Ao mudar de grupo, seus registros passam a compor a visão do novo grupo.</p>
+  {% include "customers/overview_metrics.html" %}
+  <article class="client-panel group-members-panel" id="group-members"><header><h2>Empresas do grupo</h2><span>{{ metrics.customer_count }}</span></header><div class="table-panel"><table class="data-table"><thead><tr><th>Cliente</th><th>CNPJ / CPF</th><th>Localização</th><th>Status</th></tr></thead><tbody>{% for member in members %}<tr data-customer-url="{% url 'customers:detail' member.pk %}" tabindex="0" title="Dê dois cliques ou pressione Enter para abrir a visão 360º do cliente"><td><a class="table-link" href="{% url 'customers:detail' member.pk %}">{{ member.suggested_name|default:member.name }}</a></td><td>{{ member.tax_id|default:'—' }}</td><td>{{ member.city|default:'—' }}{% if member.state %} / {{ member.state }}{% endif %}</td><td><span class="status-pill">{{ member.status }}</span></td></tr>{% empty %}<tr><td colspan="4" class="empty-row">Nenhuma empresa vinculada atualmente a este grupo.</td></tr>{% endfor %}</tbody></table></div></article>
+  {% include "customers/overview_activity.html" %}
+</section>
+{% endblock %}

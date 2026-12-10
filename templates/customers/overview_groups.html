@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Visão 360º por grupo | Task21{% endblock %}
+{% block content %}
+<section class="module-page"><div class="module-header"><div><span class="module-eyebrow">Relacionamento com grupos</span><h1>Visão 360º</h1><p>Selecione um grupo para acompanhar as empresas atualmente vinculadas a ele.</p></div></div>
+{% include "customers/overview_tabs.html" %}
+<form class="module-toolbar" method="get"><label class="search-field"><i data-lucide="search"></i><input name="q" type="search" value="{{ query }}" placeholder="Buscar grupo pelo nome" aria-label="Buscar grupo"></label><button class="secondary-action">Buscar</button></form>
+<div class="table-panel"><table class="data-table"><thead><tr><th>Grupo</th><th>Empresas vinculadas</th></tr></thead><tbody>{% for group in groups %}<tr data-customer-url="{% url 'customers:group_detail' group.pk %}" tabindex="0" title="Dê dois cliques ou pressione Enter para abrir o grupo"><td><a class="table-link" href="{% url 'customers:group_detail' group.pk %}">{{ group.name }}</a></td><td>{{ group.member_count }}</td></tr>{% empty %}<tr><td colspan="2" class="empty-row">Nenhum grupo encontrado.</td></tr>{% endfor %}</tbody></table></div>
+<div class="task-list-pagination">{% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</div>
+</section>{% endblock %}

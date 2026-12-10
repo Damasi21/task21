@@ -22,6 +22,8 @@
     </div>{% endif %}
   </div>
 
+  {% if overview_mode %}{% include "customers/overview_tabs.html" %}{% endif %}
+
   <form class="module-toolbar" method="get" id="customer-filters">
     <label class="search-field">
       <i data-lucide="search"></i>

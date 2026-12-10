@@ -130,3 +130,20 @@ Não há chave de API nem serviço de transcrição próprio configurado nesta e
 
 Teste da integração de voz (serviço simulado, sem uso do microfone):
 `node --test scripts/tests/task-dictation.test.cjs`.
+
+
+### Visão 360º por cliente e por grupo
+
+A entrada `/clientes/visao-360/` permite alternar entre Clientes e Grupos.
+`/clientes/visao-360/grupos/` lista os grupos ativos da empresa selecionada.
+O painel do grupo considera somente clientes atualmente vinculados, com
+cadastro ativo (não excluído), e registros ativos pertencentes à mesma empresa.
+O status comercial do cliente não elimina seus registros da consolidação.
+Negociações, propostas e tarefas são agregadas separadamente para não multiplicar
+totais com os contatos ou as demais relações. Os detalhes identificam o cliente
+que originou cada registro e permitem abrir sua visão individual.
+
+O histórico continua associado ao cliente. Trocar `Customer.group` altera
+imediatamente o escopo dos painéis antigo e novo, incluindo todo o histórico
+desse cliente, sem copiar registros nem congelar uma associação ao grupo anterior.
+O histórico de interações mostra os 100 registros mais recentes no escopo.
