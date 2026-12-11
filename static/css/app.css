@@ -2906,8 +2906,8 @@ a {
 }
 
 /* Client overview and contextual navigation */
-tr[data-customer-url] { cursor: pointer; }
-tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #f0f6ff; outline-offset: -2px; }
+tr[data-customer-url], tr[data-product-url] { cursor: pointer; }
+tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible, tr[data-product-url]:hover, tr[data-product-url]:focus-visible { background: #f0f6ff; outline-offset: -2px; }
 .social-open { color: #3868b4; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .social-open[aria-disabled="true"] { opacity: .3; cursor: default; pointer-events: none; }
 .customer-360 { --overview-border: #e6ebf1; }
