@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Produtos | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Produtos</span><h1>Cadastro de produtos</h1><p>Dê dois cliques na linha para abrir o cadastro do produto.</p></div><a class="primary-action" href="{% url 'products:create' %}"><i data-lucide="plus"></i>Incluir</a></div>
+<form class="module-toolbar" method="get"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por código, descrição ou família"></label><button class="secondary-action">Buscar</button></form>
+<div class="table-panel"><table class="data-table"><thead><tr><th>Foto</th><th>Código</th><th>Descrição</th><th>Unidade</th><th>Valor</th><th>Família de produto</th></tr></thead><tbody>
+{% for product in page_obj %}<tr data-product-url="{% url 'products:update' product.pk %}" tabindex="0" title="Dê dois cliques para abrir o cadastro" aria-label="Produto {{ product.name }}. Pressione Enter para abrir."><td>{% if product.image %}<img class="product-thumbnail" src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<i data-lucide="package"></i>{% endif %}</td><td>{{ product.sku|default:'—' }}</td><td><strong>{{ product.name }}</strong></td><td>{{ product.unit|default:'—' }}</td><td>R$ {{ product.unit_price|floatformat:2 }}</td><td>{{ product.category|default:'—' }}</td></tr>{% empty %}<tr><td colspan="6" class="empty-row">Nenhum produto encontrado.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="module-toolbar" aria-label="Páginas de produtos">{% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

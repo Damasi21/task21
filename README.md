@@ -147,3 +147,15 @@ O histórico continua associado ao cliente. Trocar `Customer.group` altera
 imediatamente o escopo dos painéis antigo e novo, incluindo todo o histórico
 desse cliente, sem copiar registros nem congelar uma associação ao grupo anterior.
 O histórico de interações mostra os 100 registros mais recentes no escopo.
+
+### Cadastro de produtos
+
+A rota `/produtos/` apresenta a lista com busca por código, descrição e família,
+miniaturas e abertura do cadastro por duplo clique ou Enter. O botão Incluir abre
+um formulário com duas abas: Informações principais e Tributos e Outras características.
+Código, descrição, unidade e valor são obrigatórios no formulário; o valor não
+aceita números negativos. Foto e campos tributários são opcionais.
+Os campos existentes `name`, `category` e `description` continuam armazenando,
+respectivamente, descrição, família e características, preservando os cadastros.
+Os códigos fiscais são textos para preservar zeros iniciais. A unidade dos
+produtos antigos fica vazia até ser preenchida no próximo salvamento.

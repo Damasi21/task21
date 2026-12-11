@@ -3028,3 +3028,10 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 .kanban-card-age { display:flex; flex-direction:column; gap:3px; }
 .kanban-card-age small { color:#64748b; font-size:11px; }
 .kanban-card-age strong { font-size:14px; }
+
+.product-thumbnail { width:48px; height:48px; object-fit:contain; border-radius:8px; }
+.product-image-preview { display:block; width:140px; height:140px; object-fit:contain; margin-bottom:12px; border:1px solid #e3eaf3; border-radius:12px; }
+.product-image-preview[hidden], [role="tabpanel"][hidden] { display:none; }
+.overview-scope-tabs [role="tab"] { padding:10px 20px; border:0; border-radius:8px; background:transparent; color:#6e829f; font-size:13px; font-weight:600; }
+.overview-scope-tabs [role="tab"].is-active { background:#fff; color:#1d3e66; box-shadow:0 2px 6px #1936540d; }
+.overview-scope-tabs [role="tab"]:focus-visible { outline:2px solid #bd974b; outline-offset:2px; }

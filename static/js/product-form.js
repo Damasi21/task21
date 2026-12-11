@@ -1,0 +1,36 @@
+(() => {
+  const tabs = [...document.querySelectorAll('[data-product-tab]')];
+  const activate = (tab) => tabs.forEach((item) => {
+    const active = item === tab;
+    item.classList.toggle('is-active', active);
+    item.setAttribute('aria-selected', String(active));
+    item.tabIndex = active ? 0 : -1;
+    document.getElementById(item.dataset.productTab).hidden = !active;
+  });
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activate(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs[(index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      activate(next); next.focus();
+    });
+  });
+  const reveal = (field) => {
+    const panel = field.closest('[role="tabpanel"]');
+    const tab = tabs.find((item) => item.dataset.productTab === panel?.id);
+    if (tab) activate(tab);
+  };
+  document.getElementById('product-form').addEventListener('invalid', (event) => reveal(event.target), true);
+  const error = document.querySelector('.errorlist');
+  if (error) reveal(error);
+  let previewUrl;
+  document.getElementById('id_image').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = URL.createObjectURL(file);
+    const preview = document.getElementById('product-image-preview');
+    preview.src = previewUrl; preview.hidden = false;
+  });
+})();

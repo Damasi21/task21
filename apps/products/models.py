@@ -11,6 +11,13 @@ class Product(TenantModel):
     unit_price = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     image = models.ImageField(upload_to="products/images/", blank=True, null=True)
 
+    unit = models.CharField(max_length=20, blank=True)
+    ncm = models.CharField(max_length=8, blank=True)
+    sped_item = models.CharField(max_length=100, blank=True)
+    merchandise_origin = models.CharField(max_length=120, blank=True)
+    cest = models.CharField(max_length=7, blank=True)
+    ean_gtin = models.CharField(max_length=14, blank=True)
+
     class Meta:
         ordering = ["name"]
         indexes = [

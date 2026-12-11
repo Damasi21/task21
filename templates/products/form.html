@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Produto | Task21{% endblock %}
+{% block content %}<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Produtos</span><h1>{% if product.pk %}Editar produto{% else %}Incluir produto{% endif %}</h1><p>Os campos com * são obrigatórios.</p></div><a class="secondary-action" href="{% url 'products:list' %}">Voltar</a></div>
+<form method="post" enctype="multipart/form-data" class="customer-form" id="product-form">{% csrf_token %}{{ form.non_field_errors }}
+<div class="overview-scope-tabs" role="tablist" aria-label="Informações do produto"><button type="button" class="is-active" role="tab" id="product-main-tab" aria-controls="product-main" aria-selected="true" data-product-tab="product-main">Informações principais</button><button type="button" role="tab" id="product-tax-tab" aria-controls="product-tax" aria-selected="false" tabindex="-1" data-product-tab="product-tax">Tributos e Outras características</button></div>
+<article class="form-card" id="product-main" role="tabpanel" aria-labelledby="product-main-tab"><div class="form-grid cols-3">{% for field in main_fields %}<div class="field-group {% if field.name == 'description' %}negotiation-full-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{% if field.name == 'image' %}<img id="product-image-preview" class="product-image-preview" {% if product.image %}src="{{ product.image.url }}"{% else %}hidden{% endif %} alt="Foto do produto">{% endif %}{{ field }}{{ field.errors }}</div>{% endfor %}</div></article>
+<article class="form-card" id="product-tax" role="tabpanel" aria-labelledby="product-tax-tab" hidden><div class="form-grid cols-3">{% for field in fiscal_fields %}<div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div></article>
+<div class="form-actions"><a class="secondary-action" href="{% url 'products:list' %}">Cancelar</a><button class="primary-action" type="submit"><i data-lucide="save"></i>Salvar produto</button></div>
+</form></section>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/product-form.js' %}"></script>{% endblock %}
