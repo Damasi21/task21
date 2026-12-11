@@ -32,5 +32,8 @@
     previewUrl = URL.createObjectURL(file);
     const preview = document.getElementById('product-image-preview');
     preview.src = previewUrl; preview.hidden = false;
+    document.getElementById('product-image-placeholder').hidden = true;
+    const clear = document.getElementById('image-clear_id');
+    if (clear) clear.checked = false;
   });
 })();
