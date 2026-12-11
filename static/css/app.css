@@ -3038,5 +3038,5 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 
 .product-photo-section { padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid #e3eaf3; align-items:start; }
 .product-photo-section input[type="file"] { width:100%; max-width:520px; }
-.product-data-grid { align-items:start; }
+.product-data-grid { align-items:start; padding-top:16px; }
 .product-data-grid > .field-group { min-width:0; }
