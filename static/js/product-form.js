@@ -1,4 +1,16 @@
 (() => {
+  const uppercaseFields = document.querySelectorAll('[data-product-uppercase]');
+  const uppercase = (field) => {
+    const start = field.selectionStart;
+    const end = field.selectionEnd;
+    field.value = field.value.toLocaleUpperCase('pt-BR');
+    if (start !== null && document.activeElement === field) field.setSelectionRange(start, end);
+  };
+  uppercaseFields.forEach((field) => {
+    uppercase(field);
+    field.addEventListener('input', () => uppercase(field));
+  });
+  document.getElementById('product-form').addEventListener('submit', () => uppercaseFields.forEach(uppercase));
   const tabs = [...document.querySelectorAll('[data-product-tab]')];
   const activate = (tab) => tabs.forEach((item) => {
     const active = item === tab;

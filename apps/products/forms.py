@@ -17,9 +17,18 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for name, field in self.fields.items():
             field.widget.attrs['class'] = 'form-control'
+            if name in Product.UPPERCASE_FIELDS:
+                field.widget.attrs.update({'data-product-uppercase': 'true', 'autocapitalize': 'characters'})
             if name in ('sku', 'name', 'unit', 'unit_price'):
                 field.required = True
         self.fields['unit_price'].widget.attrs['min'] = '0'
+
+    def clean(self):
+        cleaned = super().clean()
+        for name in Product.UPPERCASE_FIELDS:
+            if name in cleaned:
+                cleaned[name] = cleaned[name].upper()
+        return cleaned
 
     def clean_unit_price(self):
         value = self.cleaned_data['unit_price']

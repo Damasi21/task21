@@ -4,6 +4,15 @@ from apps.common.models import TenantModel
 
 
 class Product(TenantModel):
+    UPPERCASE_FIELDS = ('name', 'sku', 'category', 'description', 'unit', 'ncm', 'sped_item', 'merchandise_origin', 'cest', 'ean_gtin')
+
+    def save(self, *args, **kwargs):
+        fields = kwargs.get('update_fields')
+        for name in self.UPPERCASE_FIELDS:
+            if fields is None or name in fields:
+                setattr(self, name, (getattr(self, name) or '').upper())
+        return super().save(*args, **kwargs)
+
     name = models.CharField(max_length=180)
     sku = models.CharField(max_length=80, blank=True)
     category = models.CharField(max_length=120, blank=True)

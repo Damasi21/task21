@@ -43,7 +43,7 @@ class ProductTests(TestCase):
             self.assertTrue(product.image.storage.exists(image_name))
             self.assertEqual(self.client.post(reverse('products:update', args=[product.pk]), dict(self.data, name='Editado')).status_code, 302)
             product.refresh_from_db()
-            self.assertEqual((product.name, product.image.name), ('Editado', image_name))
+            self.assertEqual((product.name, product.image.name), ('EDITADO', image_name))
             response = self.client.get(reverse('products:update', args=[product.pk]))
             self.assertContains(response, 'Tributos e Outras características')
             self.assertContains(response, 'multipart/form-data')
@@ -55,12 +55,23 @@ class ProductTests(TestCase):
 
 
     def test_list_search_and_tenant_isolation(self):
-        own = Product.objects.create(company=self.company, name='Próprio', sku='COD-9')
+        own = Product.objects.create(company=self.company, name='PRÓPRIO', sku='COD-9')
         foreign = Product.objects.create(company=self.other, name='Estrangeiro')
         response = self.client.get(reverse('products:list'), {'q': 'COD-9'})
-        self.assertContains(response, 'Próprio')
+        self.assertContains(response, 'PRÓPRIO')
         self.assertContains(response, 'data-product-url=')
         self.assertNotContains(response, 'Estrangeiro')
         self.assertEqual(self.client.get(reverse('products:update', args=[foreign.pk])).status_code, 404)
         self.assertEqual(self.client.post(reverse('products:update', args=[foreign.pk]), self.data).status_code, 404)
-        self.assertEqual(Product.objects.get(pk=own.pk).name, 'Próprio')
+        self.assertEqual(Product.objects.get(pk=own.pk).name, 'PRÓPRIO')
+
+    def test_uppercase_on_form_and_model_save(self):
+        response = self.client.post(reverse('products:create'), self.data)
+        self.assertEqual(response.status_code, 302)
+        product = Product.objects.get()
+        for name in Product.UPPERCASE_FIELDS:
+            self.assertEqual(getattr(product, name), self.data[name].upper())
+        product.name = 'aço com proteção'
+        product.save(update_fields=['name'])
+        product.refresh_from_db()
+        self.assertEqual(product.name, 'AÇO COM PROTEÇÃO')
