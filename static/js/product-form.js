@@ -25,6 +25,18 @@
   const error = document.querySelector('.errorlist');
   if (error) reveal(error);
   let previewUrl;
+  const imageInput = document.getElementById('id_image');
+  document.getElementById('product-edit-photo').addEventListener('click', () => imageInput.click());
+  document.getElementById('product-delete-photo').addEventListener('click', () => {
+    imageInput.value = '';
+    const clear = document.getElementById('image-clear_id');
+    if (clear) clear.checked = true;
+    if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = undefined; }
+    const preview = document.getElementById('product-image-preview');
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    document.getElementById('product-image-placeholder').hidden = false;
+  });
   document.getElementById('id_image').addEventListener('change', (event) => {
     const file = event.target.files[0];
     if (!file) return;

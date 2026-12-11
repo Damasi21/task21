@@ -25,4 +25,4 @@
 <article class="form-card" id="product-tax" role="tabpanel" aria-labelledby="product-tax-tab" hidden><div class="form-grid cols-3">{% for field in fiscal_fields %}<div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div></article>
 <div class="form-actions"><a class="secondary-action" href="{% url 'products:list' %}">Cancelar</a><button class="primary-action" type="submit"><i data-lucide="save"></i>Salvar produto</button></div>
 </form></section>{% endblock %}
-{% block extra_scripts %}<script src="{% static 'js/product-form.js' %}?v=20261211-photo-layout"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/product-form.js' %}?v=20261211-photo-buttons"></script>{% endblock %}

@@ -1,4 +1,5 @@
 <div class="product-photo-actions">
-  {% if widget.is_initial and not widget.required %}<label class="product-remove-photo" for="{{ widget.checkbox_id }}"><input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"{% if widget.attrs.disabled %} disabled{% endif %}{% if widget.attrs.checked %} checked{% endif %}> Remover foto ao salvar</label>{% endif %}
-  <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %}>
+  {% if widget.is_initial and not widget.required %}<input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}" hidden{% if widget.attrs.checked %} checked{% endif %}>{% endif %}
+  <input type="{{ widget.type }}" name="{{ widget.name }}"{% include "django/forms/widgets/attrs.html" %} hidden accept="image/*">
+  <div class="product-photo-buttons"><button type="button" class="secondary-action" id="product-edit-photo"><i data-lucide="image-plus"></i>Editar foto</button><button type="button" class="secondary-action" id="product-delete-photo"><i data-lucide="trash-2"></i>Deletar foto</button></div>
 </div>

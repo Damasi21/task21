@@ -3048,3 +3048,7 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible { background: #
 .product-data-grid > .field-group { min-width:0; }
 .product-characteristics { margin-top:28px; }
 @media (max-width:760px) { .product-main-layout { grid-template-columns:1fr; gap:24px; } .product-photo-section { max-width:360px; width:100%; } }
+
+.product-photo-buttons { display:flex; gap:10px; flex-wrap:wrap; }
+.product-photo-actions input[hidden] { display:none; }
+.product-photo-buttons #product-delete-photo { color:#af3120; }

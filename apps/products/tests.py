@@ -47,6 +47,12 @@ class ProductTests(TestCase):
             response = self.client.get(reverse('products:update', args=[product.pk]))
             self.assertContains(response, 'Tributos e Outras características')
             self.assertContains(response, 'multipart/form-data')
+            self.assertContains(response, 'Editar foto')
+            self.assertContains(response, 'Deletar foto')
+            self.assertEqual(self.client.post(reverse('products:update', args=[product.pk]), dict(self.data, **{'image-clear': 'on'})).status_code, 302)
+            product.refresh_from_db()
+            self.assertFalse(product.image)
+
 
     def test_list_search_and_tenant_isolation(self):
         own = Product.objects.create(company=self.company, name='Próprio', sku='COD-9')
