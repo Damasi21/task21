@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Serviços | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Serviços</span><h1>Cadastro de serviços</h1><p>Dê dois cliques na linha para abrir o cadastro do serviço.</p></div><a class="primary-action" href="{% url 'services:create' %}"><i data-lucide="plus"></i>Incluir</a></div>
+<form class="module-toolbar" method="get"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por código, descrição ou família"></label><button class="secondary-action">Buscar</button></form>
+<div class="table-panel"><table class="data-table"><thead><tr><th>Código</th><th>Descrição</th><th>Valor</th><th>Família de serviço</th></tr></thead><tbody>
+{% for service in page_obj %}<tr data-service-url="{% url 'services:update' service.pk %}" tabindex="0" title="Dê dois cliques para abrir o cadastro" aria-label="Serviço {{ service.name }}. Pressione Enter para abrir."><td>{{ service.code|default:'—' }}</td><td><strong>{{ service.name }}</strong></td><td>R$ {{ service.base_price|floatformat:2 }}</td><td>{{ service.category|default:'—' }}</td></tr>{% empty %}<tr><td colspan="4" class="empty-row">Nenhum serviço encontrado.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="module-toolbar" aria-label="Páginas de serviços">{% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

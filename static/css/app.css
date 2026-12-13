@@ -3052,3 +3052,6 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible, tr[data-produc
 .product-photo-buttons { display:flex; gap:10px; flex-wrap:wrap; }
 .product-photo-actions input[hidden] { display:none; }
 .product-photo-buttons #product-delete-photo { color:#af3120; }
+
+tr[data-service-url] { cursor:pointer; }
+tr[data-service-url]:hover, tr[data-service-url]:focus-visible { background:#f0f6ff; outline-offset:-2px; }

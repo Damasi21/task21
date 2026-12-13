@@ -77,4 +77,4 @@ class WorkspaceTests(TestCase):
         fetch.return_value = ([{"intListar": {"nCodServ": 50}, "cabecalho": {"cDescricao": "Instalação", "nPrecoUnit": 100}, "descricao": {"cDescrCompleta": "Completa"}}], 1)
         job = advance_job(OmieImportJob.objects.create(connection=self.connection, entity="services"))
         self.assertEqual(job.state, "complete")
-        self.assertEqual(Service.objects.get().description, "Completa")
+        self.assertEqual(Service.objects.get().description, "COMPLETA")

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Serviço | Task21{% endblock %}
+{% block content %}<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Serviços</span><h1>{% if service.pk %}Editar serviço{% else %}Incluir serviço{% endif %}</h1><p>Os campos com * são obrigatórios.</p></div><a class="secondary-action" href="{% url 'services:list' %}">Voltar</a></div>
+<form method="post" class="customer-form" id="service-form">{% csrf_token %}{{ form.non_field_errors }}
+<div class="overview-scope-tabs" role="tablist" aria-label="Informações do serviço"><button type="button" class="is-active" role="tab" id="service-main-tab" aria-controls="service-main" aria-selected="true" data-service-tab="service-main">Informações principais</button><button type="button" role="tab" id="service-tax-tab" aria-controls="service-tax" aria-selected="false" tabindex="-1" data-service-tab="service-tax">Tributos e Outras características</button></div>
+<article class="form-card" id="service-main" role="tabpanel" aria-labelledby="service-main-tab"><div class="form-grid cols-3" style="align-items:start">
+{% for field in main_fields %}<div class="field-group {% if field.name == 'description' %}negotiation-full-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+</div></article>
+<article class="form-card" id="service-tax" role="tabpanel" aria-labelledby="service-tax-tab" hidden><div class="form-grid cols-3">{% for field in fiscal_fields %}<div class="field-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}</div></article>
+<div class="form-actions"><a class="secondary-action" href="{% url 'services:list' %}">Cancelar</a><button class="primary-action" type="submit"><i data-lucide="save"></i>Salvar serviço</button></div>
+</form></section>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/service-form.js' %}"></script>{% endblock %}
