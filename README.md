@@ -159,3 +159,16 @@ Os campos existentes `name`, `category` e `description` continuam armazenando,
 respectivamente, descrição, família e características, preservando os cadastros.
 Os códigos fiscais são textos para preservar zeros iniciais. A unidade dos
 produtos antigos fica vazia até ser preenchida no próximo salvamento.
+
+### Cadastro de propostas
+
+A rota `/propostas/` lista propostas da empresa selecionada, com busca por número
+ou cliente, botão Incluir e edição por duplo clique ou Enter. O formulário reúne
+cliente, vendedor atual do cliente, forma de pagamento e totais de produtos,
+serviços e geral, com abas Produtos, Serviços, Frete, Informações adicionais e
+Observações. Itens podem vir do catálogo ou ter descrição manual; quantidade e
+preço são editáveis. O total é recalculado no servidor com Decimal, arredondando
+cada linha em centavos: produtos + serviços + frete - desconto. Totais enviados
+pelo navegador não são aceitos como fonte. Cada conjunto admite até 200 itens.
+Os códigos de novas propostas são gerados automaticamente. As associações e a
+edição dos itens são restritas à empresa e à proposta; o salvamento é atômico.

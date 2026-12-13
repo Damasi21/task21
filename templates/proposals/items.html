@@ -1,0 +1,5 @@
+{{ formset.management_form }}{{ formset.non_form_errors }}
+<div class="proposal-items-heading"><h2>{% if kind == 'products' %}Produtos{% else %}Serviços{% endif %}</h2><button class="secondary-action" type="button" data-add-item="{{ kind }}"><i data-lucide="plus"></i>Adicionar {% if kind == 'products' %}produto{% else %}serviço{% endif %}</button></div>
+<div class="table-panel"><table class="data-table proposal-items-table"><thead><tr><th>{% if kind == 'products' %}Produto{% else %}Serviço{% endif %}</th><th>Descrição</th><th>Quantidade</th><th>Valor unitário</th><th>Total</th><th></th></tr></thead><tbody data-item-list="{{ kind }}">{% for row in formset %}{% include 'proposals/item_row.html' %}{% endfor %}</tbody></table></div>
+<p class="kanban-hint">Selecione um item cadastrado ou informe sua descrição. Você pode ajustar a quantidade e o valor unitário.</p>
+<template id="{{ kind }}-empty-row">{% include 'proposals/item_row.html' with row=formset.empty_form %}</template>

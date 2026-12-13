@@ -4,14 +4,14 @@ if (window.lucide) {
 
 document.addEventListener("dblclick", (event) => {
   if (event.target.closest("a, button, input, select, textarea")) return;
-  const row = event.target.closest("[data-negotiation-url], [data-task-url], [data-customer-url], [data-product-url], [data-service-url]");
-  if (row) window.location.assign(row.dataset.negotiationUrl || row.dataset.taskUrl || row.dataset.customerUrl || row.dataset.productUrl || row.dataset.serviceUrl);
+  const row = event.target.closest("[data-negotiation-url], [data-task-url], [data-customer-url], [data-product-url], [data-service-url], [data-proposal-url]");
+  if (row) window.location.assign(row.dataset.negotiationUrl || row.dataset.taskUrl || row.dataset.customerUrl || row.dataset.productUrl || row.dataset.serviceUrl || row.dataset.proposalUrl);
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && event.target.matches("[data-negotiation-url], [data-task-url], [data-customer-url], [data-product-url], [data-service-url]")) {
+  if (event.key === "Enter" && event.target.matches("[data-negotiation-url], [data-task-url], [data-customer-url], [data-product-url], [data-service-url], [data-proposal-url]")) {
     event.preventDefault();
-    window.location.assign(event.target.dataset.negotiationUrl || event.target.dataset.taskUrl || event.target.dataset.customerUrl || event.target.dataset.productUrl || event.target.dataset.serviceUrl);
+    window.location.assign(event.target.dataset.negotiationUrl || event.target.dataset.taskUrl || event.target.dataset.customerUrl || event.target.dataset.productUrl || event.target.dataset.serviceUrl || event.target.dataset.proposalUrl);
   }
 });
 

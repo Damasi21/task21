@@ -24,6 +24,11 @@ class Proposal(TenantModel):
     pdf = models.FileField(upload_to="pdfs/proposals/", blank=True, null=True)
     notes = models.TextField(blank=True)
 
+    payment_terms = models.CharField(max_length=180, blank=True)
+    freight_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    freight_details = models.TextField(blank=True)
+    additional_info = models.TextField(blank=True)
+
     class Meta:
         ordering = ["-created_at"]
         constraints = [

@@ -1,0 +1,5 @@
+<tr data-proposal-item>
+  <td>{% for hidden in row.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}{{ row.non_field_errors }}{% if kind == 'products' %}{{ row.product }}{{ row.product.errors }}{% else %}{{ row.service }}{{ row.service.errors }}{% endif %}</td>
+  <td>{{ row.description }}{{ row.description.errors }}</td><td>{{ row.quantity }}{{ row.quantity.errors }}</td><td>{{ row.unit_price }}{{ row.unit_price.errors }}</td><td><strong data-line-total>R$ 0,00</strong></td>
+  <td><span hidden>{{ row.DELETE }}</span><button class="secondary-action" type="button" data-remove-item aria-label="Remover item">Remover</button></td>
+</tr>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Propostas | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Propostas</span><h1>Cadastro de propostas</h1><p>Dê dois cliques na linha para abrir o cadastro da proposta.</p></div><a class="primary-action" href="{% url 'proposals:create' %}"><i data-lucide="plus"></i>Incluir</a></div>
+<form class="module-toolbar" method="get"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por número ou cliente"></label><button class="secondary-action">Buscar</button></form>
+<div class="table-panel"><table class="data-table"><thead><tr><th>Número</th><th>Cliente</th><th>Vendedor</th><th>Situação</th><th>Valor total</th></tr></thead><tbody>
+{% for proposal in page_obj %}<tr data-proposal-url="{% url 'proposals:update' proposal.pk %}" tabindex="0" title="Dê dois cliques para abrir o cadastro" aria-label="Proposta {{ proposal.code }}. Pressione Enter para abrir."><td><strong>{{ proposal.code }}</strong></td><td>{{ proposal.customer.suggested_name|default:proposal.customer.name }}</td><td>{{ proposal.customer.salesperson|default:'Não informado' }}</td><td>{{ proposal.get_status_display }}</td><td>R$ {{ proposal.total|floatformat:2 }}</td></tr>{% empty %}<tr><td colspan="5" class="empty-row">Nenhuma proposta encontrada.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="module-toolbar" aria-label="Páginas de propostas">{% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

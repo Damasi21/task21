@@ -3062,3 +3062,25 @@ tr[data-service-url]:hover, tr[data-service-url]:focus-visible { background:#f0f
 .customer-form .company-logo-remove { display:flex; gap:8px; align-items:center; }
 .customer-form .company-logo-remove input { width:16px; height:16px; margin:0; }
 .company-document-header { display:flex; gap:24px; align-items:center; }
+
+.proposal-header-card { margin-bottom:24px; }
+.proposal-financial-summary { display:grid; grid-template-columns:minmax(220px,2fr) repeat(3,minmax(140px,1fr)); gap:20px; align-items:end; margin-top:24px; }
+.proposal-total { display:flex; flex-direction:column; gap:8px; padding:14px; background:#f5f8fc; border-radius:10px; }
+.proposal-total small { color:#6e829f; font-size:12px; }
+.proposal-total strong { color:#142d4d; font-size:20px; white-space:nowrap; }
+.proposal-grand-total { background:#edf7f2; }
+.proposal-tabs { max-width:100%; flex-wrap:wrap; }
+.proposal-items-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px; }
+.proposal-items-heading h2 { font-size:18px; margin:0; }
+.proposal-items-table { min-width:1000px; }
+.proposal-items-table select { min-width:180px; }
+.proposal-items-table input[type="number"] { min-width:100px; }
+.proposal-items-table input[type="text"] { min-width:180px; }
+.proposal-items-table [data-line-total] { white-space:nowrap; }
+tr[data-proposal-url] { cursor:pointer; }
+tr[data-proposal-url]:hover, tr[data-proposal-url]:focus-visible { background:#f0f6ff; }
+@media (max-width:1050px) { .proposal-financial-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .proposal-financial-summary { grid-template-columns:1fr; } }
+
+.proposal-header-card .form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:600px) { .proposal-header-card .form-grid { grid-template-columns:1fr; } }
