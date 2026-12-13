@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Negociação {{ negotiation.number }} | Task21{% endblock %}
 {% block content %}
-<section class="module-page">
+<section class="module-page negotiation-detail-page">
   <div class="module-header"><div><span class="module-eyebrow">Negociação Nº {{ negotiation.number }}</span><h1>{{ negotiation.title }}</h1><p>{{ negotiation.kanban_column|default:'Sem etapa' }} · R$ {{ negotiation.amount|floatformat:2 }}</p></div><div class="module-actions"><a class="secondary-action" href="{% url 'opportunities:list' %}">Voltar</a><a class="secondary-action" href="{% url 'opportunities:kanban' %}">Negociações - KanBan</a><a class="primary-action" href="{% url 'opportunities:update' negotiation.pk %}">Editar negociação</a></div></div>
   <article class="form-card negotiation-client-top">
     <div class="form-section-title"><i data-lucide="building-2"></i><h2>{{ negotiation.customer.suggested_name|default:negotiation.customer.name }}</h2></div>
