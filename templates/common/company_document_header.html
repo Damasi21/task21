@@ -1,0 +1,5 @@
+{# Include with company=proposal.company or company=report.company; never use the selected company for an existing document. #}
+<header class="company-document-header">
+  {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.name }}" style="max-width:220px;max-height:100px;object-fit:contain">{% endif %}
+  <div><strong>{{ company.legal_name|default:company.name }}</strong>{% if company.tax_id %}<p>{{ company.tax_id }}</p>{% endif %}</div>
+</header>

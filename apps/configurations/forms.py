@@ -47,3 +47,24 @@ class OmieConfigurationForm(forms.Form):
             if not cleaned.get(name) and not self.saved_credentials.get(name):
                 self.add_error(name, "Informe esta chave.")
         return cleaned
+
+
+from apps.companies.models import Company
+
+
+class CompanyLogoForm(forms.ModelForm):
+    class Meta:
+        model = Company
+        fields = ['logo']
+        labels = {'logo': 'Foto / logotipo da empresa'}
+        widgets = {'logo': forms.FileInput(attrs={'class': 'form-control', 'accept': 'image/*'})}
+
+    remove_logo = forms.BooleanField(required=False, label='Remover a imagem atual')
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get('remove_logo') and self.files.get('logo'):
+            self.add_error('logo', 'Escolha uma nova imagem ou remova a atual, uma opção por vez.')
+        elif cleaned.get('remove_logo'):
+            cleaned["logo"] = False
+        return cleaned

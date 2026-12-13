@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261213-services">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261213-company-logo">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -17,7 +17,7 @@
     <aside class="sidebar" id="main-sidebar" aria-label="Menu de navegação" {% block sidebar_attributes %}{% endblock %}>
       {% block sidebar_close %}{% endblock %}
       <a class="brand" href="{% url 'dashboard:home' %}" aria-label="Task21 CRM Comercial">
-        <img src="/media/task21_semfundo.png" alt="Task21 CRM Comercial">
+        {% if selected_company.logo %}<img class="company-brand-logo" src="{{ selected_company.logo.url }}" alt="{{ selected_company.name }}">{% else %}<img src="/media/task21_semfundo.png" alt="Task21 CRM Comercial">{% endif %}
       </a>
 
       <nav class="sidebar-nav" aria-label="Menu principal">
@@ -151,7 +151,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-  <script src="{% static 'js/app.js' %}?v=20261213-services"></script>
+  <script src="{% static 'js/app.js' %}?v=20261213-company-logo"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

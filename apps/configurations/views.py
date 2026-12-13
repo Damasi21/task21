@@ -12,7 +12,7 @@ from apps.companies.utils import get_selected_company, require_selected_company
 from apps.integrations.models import IntegrationConnection, OmieImportJob
 from apps.integrations.omie import advance_job, job_payload
 
-from .forms import OmieConfigurationForm, KanbanColumnForm
+from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm
 from .models import CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
 
 
@@ -80,7 +80,13 @@ def home(request):
 
 @require_selected_company
 def parameters(request):
-    return render(request, "configurations/parameters.html")
+    company = get_selected_company(request)
+    form = CompanyLogoForm(request.POST if request.method == 'POST' else None, request.FILES or None, instance=company)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Imagem da empresa atualizada com sucesso')
+        return redirect('configurations:parameters')
+    return render(request, "configurations/parameters.html", {'logo_form': form})
 
 
 @require_selected_company

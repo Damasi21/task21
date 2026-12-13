@@ -3055,3 +3055,10 @@ tr[data-customer-url]:hover, tr[data-customer-url]:focus-visible, tr[data-produc
 
 tr[data-service-url] { cursor:pointer; }
 tr[data-service-url]:hover, tr[data-service-url]:focus-visible { background:#f0f6ff; outline-offset:-2px; }
+
+.brand .company-brand-logo { width:100%; max-height:100px; object-fit:contain; }
+.company-logo-settings { margin-bottom:24px; }
+.company-logo-preview { display:block; max-width:280px; width:100%; height:180px; object-fit:contain; padding:12px; border:1px solid #e3eaf3; border-radius:12px; margin:20px 0; background:#f8fafc; }
+.customer-form .company-logo-remove { display:flex; gap:8px; align-items:center; }
+.customer-form .company-logo-remove input { width:16px; height:16px; margin:0; }
+.company-document-header { display:flex; gap:24px; align-items:center; }
