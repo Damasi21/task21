@@ -172,3 +172,12 @@ cada linha em centavos: produtos + serviços + frete - desconto. Totais enviados
 pelo navegador não são aceitos como fonte. Cada conjunto admite até 200 itens.
 Os códigos de novas propostas são gerados automaticamente. As associações e a
 edição dos itens são restritas à empresa e à proposta; o salvamento é atômico.
+
+### Parâmetros de propostas
+
+Configurações → Propostas permite definir o próximo número sequencial por
+empresa e manter condições de pagamento (incluir, editar e excluir da lista).
+A reserva de números ocorre dentro da transação de salvamento, serializada
+por empresa, e considera números já existentes. Os códigos antigos são
+preservados. A condição selecionada é armazenada como texto na proposta;
+renomear ou inativar uma condição não modifica documentos anteriores.

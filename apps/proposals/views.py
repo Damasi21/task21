@@ -1,5 +1,4 @@
 from decimal import Decimal, ROUND_HALF_UP
-from uuid import uuid4
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
@@ -11,6 +10,7 @@ from apps.customers.models import Customer
 from apps.products.models import Product
 from apps.services.models import Service
 from .models import Proposal, ProposalItem
+from .numbering import allocate_proposal_number
 from .forms import ProposalForm, ItemFormSet
 
 
@@ -70,7 +70,7 @@ def proposal_form(request, pk=None):
         if valid:
             obj = form.save(commit=False)
             if not obj.code:
-                obj.code = 'P-' + uuid4().hex[:12].upper()
+                obj.code = allocate_proposal_number(company)
             if not obj.title:
                 obj.title = 'Proposta para ' + (obj.customer.suggested_name or obj.customer.name)[:160]
             obj.subtotal, obj.total = subtotal, total

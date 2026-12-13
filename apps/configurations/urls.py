@@ -7,6 +7,7 @@ app_name = "configurations"
 urlpatterns = [
     path("", views.home, name="home"),
     path("kan-ban/", views.kanban, name="kanban"),
+    path("propostas/", views.proposal_settings, name="proposals"),
     path("parametro/", views.parameters, name="parameters"),
     path("parametro/imagem-empresa/", views.company_logo, name="company_logo"),
     path("parametro/omie/", views.omie, name="omie"),

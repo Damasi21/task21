@@ -106,3 +106,19 @@ class Salesperson(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class ProposalSettings(models.Model):
+    company = models.OneToOneField('companies.Company', on_delete=models.CASCADE, related_name='proposal_settings')
+    next_number = models.PositiveBigIntegerField(default=1)
+
+
+class PaymentCondition(TenantModel):
+    name = models.CharField(max_length=180)
+
+    class Meta:
+        ordering = ['name', 'pk']
+        constraints = [models.UniqueConstraint(fields=['company', 'name'], condition=models.Q(is_active=True), name='unique_active_payment_condition')]
+
+    def __str__(self):
+        return self.name

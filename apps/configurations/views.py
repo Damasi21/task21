@@ -12,8 +12,8 @@ from apps.companies.utils import get_selected_company, require_selected_company
 from apps.integrations.models import IntegrationConnection, OmieImportJob
 from apps.integrations.omie import advance_job, job_payload
 
-from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm
-from .models import CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
+from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, ProposalSequenceForm, PaymentConditionForm
+from .models import ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
 
 
 @require_selected_company
@@ -68,6 +68,7 @@ def home(request):
         "subtitle": "Colunas e pontuação das etapas",
         "url": reverse("configurations:kanban"),
     })
+    cards.append({'type':'proposals', 'title':'Propostas', 'lucide_icon':'file-text', 'subtitle':'Numeração e condições de pagamento', 'url':reverse('configurations:proposals')})
     cards.append({
         "type": "parameter",
         "title": "Parâmetro",
@@ -306,3 +307,60 @@ def _get_config(config_type):
             "fields": ["name", "email", "phone"],
         },
     }.get(config_type)
+
+
+@require_selected_company
+def proposal_settings(request):
+    from apps.companies.models import Company
+    from apps.proposals.numbering import minimum_next_number
+    company = get_selected_company(request)
+    with transaction.atomic():
+        if request.method == 'POST':
+            Company.objects.filter(pk=company.pk).update(is_active=F('is_active'))
+        settings = ProposalSettings.objects.filter(company=company).first()
+        next_number = max(settings.next_number if settings else 1, minimum_next_number(company))
+        sequence_form = ProposalSequenceForm(initial={'next_number':next_number})
+        condition_form = PaymentConditionForm()
+        edit_id = None
+        edit_form = None
+        if request.method == 'POST':
+            action = request.POST.get('action')
+            success = False
+            if action == 'sequence':
+                sequence_form = ProposalSequenceForm(request.POST)
+                if sequence_form.is_valid():
+                    if sequence_form.cleaned_data['next_number'] < minimum_next_number(company):
+                        sequence_form.add_error('next_number', 'Informe um número maior que os números já utilizados.')
+                    else:
+                        ProposalSettings.objects.update_or_create(company=company, defaults={'next_number':sequence_form.cleaned_data['next_number']})
+                        success = True
+            elif action in ['add', 'update', 'delete']:
+                item = None
+                if action != 'add':
+                    item = get_object_or_404(PaymentCondition, company=company, is_active=True, pk=request.POST.get('item_id') if str(request.POST.get('item_id','')).isdecimal() else 0)
+                if action == 'delete':
+                    item.is_active = False
+                    item.save(update_fields=['is_active','updated_at'])
+                    success = True
+                else:
+                    bound = PaymentConditionForm(request.POST)
+                    if action == 'add':
+                        condition_form = bound
+                    else:
+                        edit_id, edit_form = item.pk, bound
+                    if bound.is_valid():
+                        duplicates = PaymentCondition.objects.filter(company=company, is_active=True, name__iexact=bound.cleaned_data['name'])
+                        if item:
+                            duplicates = duplicates.exclude(pk=item.pk)
+                        if duplicates.exists():
+                            bound.add_error('name', 'Esta condição de pagamento já está cadastrada.')
+                        else:
+                            item = item or PaymentCondition(company=company)
+                            item.name = bound.cleaned_data['name']
+                            item.save()
+                            success = True
+            if success:
+                messages.success(request, 'Salvo com sucesso')
+                return redirect('configurations:proposals')
+        conditions = PaymentCondition.objects.filter(company=company, is_active=True)
+        return render(request, 'configurations/proposals.html', {'sequence_form':sequence_form, 'condition_form':condition_form, 'conditions':conditions, 'edit_id':edit_id, 'edit_form':edit_form})

@@ -68,3 +68,11 @@ class CompanyLogoForm(forms.ModelForm):
         elif cleaned.get('remove_logo'):
             cleaned["logo"] = False
         return cleaned
+
+
+class ProposalSequenceForm(forms.Form):
+    next_number = forms.IntegerField(label='Próximo número de proposta', min_value=1, max_value=999999999999, widget=forms.NumberInput(attrs={'class':'form-control', 'min':1}))
+
+
+class PaymentConditionForm(forms.Form):
+    name = forms.CharField(label='Condição de pagamento', max_length=180, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'Ex.: À vista ou 30/60 dias'}))

@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from apps.companies.models import Company
-from apps.configurations.models import Salesperson
+from apps.configurations.models import Salesperson, PaymentCondition
 from apps.customers.models import Customer
 from apps.products.models import Product
 from apps.services.models import Service
@@ -24,6 +24,7 @@ class ProposalTests(TestCase):
         self.product = Product.objects.create(company=self.company, name='Produto', unit_price='10.10')
         self.service = Service.objects.create(company=self.company, name='Serviço', base_price='20.25')
         self.foreign_product = Product.objects.create(company=self.other, name='Privado')
+        PaymentCondition.objects.create(company=self.company, name='30 dias')
         self.create_url = reverse('proposals:create')
 
     def data(self):
@@ -40,6 +41,7 @@ class ProposalTests(TestCase):
         self.assertEqual(proposal.subtotal, Decimal('50.58'))
         self.assertEqual(proposal.total, Decimal('55.08'))
         self.assertEqual(proposal.payment_terms, '30 dias')
+        self.assertEqual(proposal.code, '000001')
         self.assertEqual(proposal.items.count(), 2)
         self.assertEqual(proposal.items.get(product=self.product).total, Decimal('20.20'))
         self.assertEqual(proposal.items.get(service=self.service).total, Decimal('30.38'))

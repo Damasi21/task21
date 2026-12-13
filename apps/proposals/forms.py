@@ -3,12 +3,15 @@ from django import forms
 from django.db.models import Q
 from django.forms import inlineformset_factory, BaseInlineFormSet
 from apps.customers.models import Customer
+from apps.configurations.models import PaymentCondition
 from apps.products.models import Product
 from apps.services.models import Service
 from .models import Proposal, ProposalItem
 
 
 class ProposalForm(forms.ModelForm):
+    payment_terms = forms.ChoiceField(label='Condição de pagamento', required=False)
+
     class Meta:
         model = Proposal
         fields = ['customer', 'payment_terms', 'freight_amount', 'freight_details', 'additional_info', 'notes', 'status', 'valid_until', 'discount']
@@ -17,6 +20,10 @@ class ProposalForm(forms.ModelForm):
 
     def __init__(self, *args, company, **kwargs):
         super().__init__(*args, **kwargs)
+        choices = [(item.name, item.name) for item in PaymentCondition.objects.filter(company=company, is_active=True)]
+        if self.instance.payment_terms and self.instance.payment_terms not in dict(choices):
+            choices.append((self.instance.payment_terms, self.instance.payment_terms))
+        self.fields['payment_terms'].choices = [('', 'Selecione')] + choices
         self.fields['customer'].queryset = Customer.objects.filter(company=company).filter(Q(is_active=True) | Q(pk=self.instance.customer_id))
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
