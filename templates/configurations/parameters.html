@@ -14,17 +14,12 @@
       <i data-lucide="arrow-left"></i><span>Voltar</span>
     </a>
   </div>
-  <article class="form-card company-logo-settings">
-    <div class="form-section-title"><i data-lucide="image"></i><h2>Imagem da empresa</h2></div>
-    <p>Configure a imagem de {{ selected_company.name }} para identificar a empresa no menu e nos futuros modelos de propostas e relatórios.</p>
-    {% if selected_company.logo %}<img class="company-logo-preview" src="{{ selected_company.logo.url }}" alt="{{ selected_company.name }}">{% endif %}
-    <form method="post" enctype="multipart/form-data" class="customer-form">{% csrf_token %}{{ logo_form.non_field_errors }}
-      <div class="field-group"><label for="{{ logo_form.logo.id_for_label }}">{{ logo_form.logo.label }}</label>{{ logo_form.logo }}{{ logo_form.logo.errors }}</div>
-      {% if selected_company.logo %}<label class="company-logo-remove">{{ logo_form.remove_logo }} {{ logo_form.remove_logo.label }}</label>{% endif %}
-      <div class="form-actions"><button class="primary-action" type="submit">Salvar imagem</button></div>
-    </form>
-  </article>
   <div class="settings-card-grid">
+    <a class="settings-card" href="{% url 'configurations:company_logo' %}">
+      <span class="settings-card-icon"><i data-lucide="image"></i></span>
+      <span class="settings-card-copy"><strong>Imagem da empresa</strong><em>Logotipo e identidade visual</em></span>
+      <i data-lucide="arrow-up-right"></i>
+    </a>
     <a class="settings-card" href="{% url 'configurations:omie' %}">
       <span class="settings-card-icon"><img src="/media/omie_logo.png" alt="Logo OMIE"></span>
       <span class="settings-card-copy">

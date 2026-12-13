@@ -16,7 +16,8 @@ class CompanyLogoTests(TestCase):
         session = self.client.session
         session['selected_company_id'] = company.pk
         session.save()
-        url = reverse('configurations:parameters')
+        url = reverse('configurations:company_logo')
+        self.assertContains(self.client.get(reverse('configurations:parameters')), url)
         with TemporaryDirectory() as folder, override_settings(MEDIA_ROOT=folder):
             data = BytesIO()
             Image.new('RGB', (20, 10)).save(data, format='PNG')

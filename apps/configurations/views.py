@@ -80,13 +80,18 @@ def home(request):
 
 @require_selected_company
 def parameters(request):
+    return render(request, 'configurations/parameters.html')
+
+
+@require_selected_company
+def company_logo(request):
     company = get_selected_company(request)
     form = CompanyLogoForm(request.POST if request.method == 'POST' else None, request.FILES or None, instance=company)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Imagem da empresa atualizada com sucesso')
-        return redirect('configurations:parameters')
-    return render(request, "configurations/parameters.html", {'logo_form': form})
+        return redirect('configurations:company_logo')
+    return render(request, "configurations/company_logo.html", {'logo_form': form})
 
 
 @require_selected_company
