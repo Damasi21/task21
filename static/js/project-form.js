@@ -1,13 +1,13 @@
 (() => {
   const rows = document.getElementById('project-participants');
   const count = document.getElementById('id_participants-TOTAL_FORMS');
-  document.querySelector('[data-add-participant]').addEventListener('click', () => {
+  document.querySelector('[data-add-participant]')?.addEventListener('click', () => {
     if (Number(count.value) >= 100) return;
     rows.insertAdjacentHTML('beforeend', document.getElementById('empty-participant').innerHTML.replaceAll('__prefix__',count.value));
     count.value = String(Number(count.value)+1);
     window.lucide?.createIcons();
   });
-  rows.querySelectorAll('[data-participant-row]').forEach(row => { if (row.querySelector('[name$="-DELETE"]').checked) row.hidden=true; });
+  rows.querySelectorAll('[data-participant-row]').forEach(row => { if (row.querySelector('[name$="-DELETE"]')?.checked) row.hidden=true; });
   rows.addEventListener('click', event => {
     const button=event.target.closest('[data-remove-participant]');
     if (!button) return;

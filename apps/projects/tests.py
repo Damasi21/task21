@@ -156,3 +156,40 @@ class ProjectTests(TestCase):
         self.assertContains(response,'value="Aplicadora"')
         participant=ProjectParticipant.objects.create(project=self.project,customer=self.customer,role='Contratante')
         self.assertContains(self.client.get(reverse('projects:update',args=[self.project.pk])),'value="Construtora"')
+
+    def test_individual_participant_actions_and_customer_preservation(self):
+        create=reverse('projects:participant_create',args=[self.project.pk])
+        self.assertContains(self.client.get(create),'Buscar cliente envolvido')
+        data={'participant-customer':self.customer.pk,'participant-role':'Contratante'}
+        back=reverse('projects:detail',args=[self.project.pk])+'#project-participants'
+        self.assertRedirects(self.client.post(create,data),back)
+        participant=ProjectParticipant.objects.get(project=self.project)
+        response=self.client.get(reverse('projects:detail',args=[self.project.pk]))
+        edit=reverse('projects:participant_update',args=[self.project.pk,participant.pk])
+        delete=reverse('projects:participant_delete',args=[self.project.pk,participant.pk])
+        self.assertContains(response,edit)
+        self.assertContains(response,delete)
+        self.assertContains(response,'Incluir envolvido')
+        self.assertContains(self.client.get(edit),'value="Construtora"')
+        self.assertRedirects(self.client.post(edit,dict(data,**{'participant-role':'Executora'})),back)
+        participant.refresh_from_db()
+        self.assertEqual(participant.role,'Executora')
+        self.assertEqual(self.client.get(delete).status_code,405)
+        self.assertRedirects(self.client.post(delete),back)
+        self.assertFalse(ProjectParticipant.objects.filter(pk=participant.pk).exists())
+        self.assertTrue(Customer.objects.filter(pk=self.customer.pk).exists())
+
+    def test_individual_participant_rejects_duplicates_and_foreign_associations(self):
+        create=reverse('projects:participant_create',args=[self.project.pk])
+        ProjectParticipant.objects.create(project=self.project,customer=self.customer)
+        response=self.client.post(create,{'participant-customer':self.customer.pk})
+        self.assertContains(response,'já está envolvido')
+        self.assertEqual(ProjectParticipant.objects.filter(project=self.project).count(),1)
+        response=self.client.post(create,{'participant-customer':self.foreign_customer.pk})
+        self.assertEqual(response.status_code,200)
+        foreign=ProjectParticipant.objects.create(project=self.foreign,customer=self.foreign_customer)
+        for action in ['participant_update','participant_delete']:
+            url=reverse('projects:'+action,args=[self.project.pk,foreign.pk])
+            self.assertEqual(self.client.post(url,{'participant-customer':self.second.pk}).status_code,404)
+        self.assertEqual(self.client.get(reverse('projects:participant_create',args=[self.foreign.pk])).status_code,404)
+        self.assertTrue(ProjectParticipant.objects.filter(pk=foreign.pk).exists())
