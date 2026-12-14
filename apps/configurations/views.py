@@ -12,8 +12,8 @@ from apps.companies.utils import get_selected_company, require_selected_company
 from apps.integrations.models import IntegrationConnection, OmieImportJob
 from apps.integrations.omie import advance_job, job_payload
 
-from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, ProposalSequenceForm, PaymentConditionForm, ProjectRoleForm, CompetitorForm
-from .models import Competitor, ProjectRole, ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
+from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, ProposalSequenceForm, PaymentConditionForm, ProjectRoleForm, CompetitorForm, ProjectStageForm
+from .models import ProjectStage, Competitor, ProjectRole, ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
 
 
 def _settings_cards(company):
@@ -469,3 +469,44 @@ def competitors(request):
                         messages.success(request,'Salvo com sucesso')
                         return redirect('configurations:competitors')
     return render(request,'configurations/competitors.html',{'form':form,'competitors':Competitor.objects.filter(company=company,is_active=True),'edit_form':edit_form,'edit_id':edit_id})
+
+
+@require_selected_company
+def project_stages(request):
+    company=get_selected_company(request)
+    form=ProjectStageForm()
+    edit_form=None
+    edit_id=None
+    if request.method == 'POST':
+        with transaction.atomic():
+            from apps.companies.models import Company
+            Company.objects.filter(pk=company.pk).update(is_active=F('is_active'))
+            action=request.POST.get('action')
+            item=None
+            if action in ['update','delete']:
+                item=get_object_or_404(ProjectStage,company=company,is_active=True,pk=request.POST.get('item_id') if str(request.POST.get('item_id','')).isdecimal() else 0)
+            if action == 'delete':
+                item.is_active=False
+                item.save(update_fields=['is_active','updated_at'])
+                messages.success(request,'Etapa desativada. As atividades existentes foram preservadas.')
+                return redirect('configurations:project_stages')
+            if action in ['add','update']:
+                bound=ProjectStageForm(request.POST)
+                if item:
+                    edit_form,edit_id=bound,item.pk
+                else:
+                    form=bound
+                if bound.is_valid():
+                    matches=ProjectStage.objects.filter(company=company,is_active=True,name__iexact=bound.cleaned_data['name'])
+                    if item:
+                        matches=matches.exclude(pk=item.pk)
+                    if matches.exists():
+                        bound.add_error('name','Esta etapa já está cadastrada.')
+                    else:
+                        item=item or ProjectStage(company=company)
+                        item.name=bound.cleaned_data['name']
+                        item.position=bound.cleaned_data.get('position') or 0
+                        item.save()
+                        messages.success(request,'Salvo com sucesso')
+                        return redirect('configurations:project_stages')
+    return render(request,'configurations/project_stages.html',{'form':form,'stages':ProjectStage.objects.filter(company=company,is_active=True),'edit_form':edit_form,'edit_id':edit_id})

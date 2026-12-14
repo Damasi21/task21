@@ -215,3 +215,15 @@ topo, e cada aba apresenta sua quantidade. Os atalhos dos indicadores abrem
 a aba correspondente. A navegação usa botões acessíveis por teclado e hashes
 na URL, preservando links como `#client-proposals` e `#group-members`.
 O histórico mantém o total no contador e mostra os 100 registros mais recentes.
+
+### Etapas e atividades dos projetos
+
+A empresa principal e o responsável aparecem no topo do projeto. A empresa
+principal também participa dos envolvidos. As etapas são cadastradas e ordenadas
+em Configurações > Projetos > Etapas dos projetos; desativar uma etapa preserva
+as atividades já vinculadas. O quadro reutiliza as tarefas existentes, com etapa,
+início previsto, prazo (data/horário da tarefa), responsável e prioridade.
+A timeline mostra tempo decorrido: azul para início futuro, verde dentro do
+prazo, amarelo até três dias do vencimento, vermelho vencido e cinza para
+encerradas ou sem período. Não representa percentual executado. O texto anterior
+do projeto é preservado como Observações e pode ser editado na respectiva aba.

@@ -12,6 +12,8 @@
     </div>
     <label class="task-field">{{ form.project.label }}{{ form.project }}{{ form.project.errors }}</label>
     <p class="task-association-hint" data-task-customer-hint role="status">Selecione uma negociação para preencher o cliente e o projeto, ou escolha um projeto para uma tarefa geral.</p>
+    <div class="task-association-grid"><label class="task-field">{{ form.project_stage.label }}{{ form.project_stage }}{{ form.project_stage.errors }}</label><label class="task-field">{{ form.planned_start_date.label }}{{ form.planned_start_date }}{{ form.planned_start_date.errors }}</label></div>
+    <p class="task-association-hint">Nas atividades de projeto, a data e o horário da tarefa definem o prazo final da timeline.</p>
     <label class="task-field">{{ form.title.label }}{{ form.title }}{{ form.title.errors }}</label>
     <div class="task-schedule-grid"><label class="task-field">{{ form.task_date.label }}{{ form.task_date }}{{ form.task_date.errors }}</label><label class="task-field">{{ form.task_time.label }}{{ form.task_time }}{{ form.task_time.errors }}</label><label class="task-field">{{ form.assigned_to.label }}{{ form.assigned_to }}{{ form.assigned_to.errors }}</label></div>
     <label class="task-urgent">{{ form.urgent }}<span>Urgente</span></label>{{ form.urgent.errors }}

@@ -11,6 +11,7 @@ urlpatterns = [
     path("negociacoes/", views.negotiation_settings, name="negotiations"),
     path("negociacoes/concorrentes/", views.competitors, name="competitors"),
     path("projetos/", views.project_settings, name="projects"),
+    path("projetos/etapas/", views.project_stages, name="project_stages"),
     path("projetos/envolvidos/", views.project_roles, name="project_roles"),
     path("propostas/", views.proposal_settings, name="proposals"),
     path("parametro/", views.parameters, name="parameters"),

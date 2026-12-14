@@ -146,3 +146,15 @@ class Competitor(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class ProjectStage(TenantModel):
+    name = models.CharField('Etapa',max_length=120)
+    position = models.PositiveIntegerField('Ordem',default=0)
+
+    class Meta:
+        ordering = ['position','name','pk']
+        constraints = [models.UniqueConstraint(fields=['company','name'],condition=models.Q(is_active=True),name='unique_active_project_stage')]
+
+    def __str__(self):
+        return self.name

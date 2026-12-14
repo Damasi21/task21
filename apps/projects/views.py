@@ -10,8 +10,9 @@ from apps.companies.utils import get_selected_company, require_selected_company
 from apps.opportunities.models import Opportunity
 from apps.proposals.models import Proposal
 from apps.tasks.models import Task
+from apps.configurations.models import ProjectStage
 from .models import Project, ProjectParticipant
-from .forms import ProjectForm, ParticipantFormSet, ParticipantForm
+from .forms import ProjectForm, ParticipantFormSet, ParticipantForm, ProjectNotesForm
 
 
 @require_selected_company
@@ -38,6 +39,8 @@ def project_form(request, pk=None):
                 project = form.save()
                 participants.instance = project
                 participants.save()
+                if project.main_customer_id:
+                    ProjectParticipant.objects.get_or_create(project=project,customer=project.main_customer)
                 messages.success(request,'Projeto salvo com sucesso')
                 return redirect('projects:detail',pk=project.pk)
         return render(request,'projects/form.html',{'project':project,'form':form,'participants':participants})
@@ -46,14 +49,21 @@ def project_form(request, pk=None):
 @require_selected_company
 def project_detail(request, pk):
     company = get_selected_company(request)
-    project = get_object_or_404(Project.objects.select_related('responsible'),company=company,is_active=True,pk=pk)
+    project = get_object_or_404(Project.objects.select_related('responsible','main_customer'),company=company,is_active=True,pk=pk)
     negotiations = Opportunity.objects.filter(company=company,is_active=True,project=project,customer__company=company).select_related('customer','kanban_column')
     related = Q(opportunity__project=project,opportunity__company=company) | Q(project=project,opportunity__isnull=True)
     proposals = Proposal.objects.filter(related,company=company,is_active=True,customer__company=company).select_related('customer','opportunity')
-    tasks = Task.objects.filter(related,company=company,is_active=True).filter(Q(customer__isnull=True)|Q(customer__company=company)).select_related('customer','opportunity','assigned_to')
+    tasks = Task.objects.filter(related,company=company,is_active=True).filter(Q(customer__isnull=True)|Q(customer__company=company)).select_related('customer','opportunity','assigned_to','project_stage')
     participants = project.participants.filter(customer__company=company).select_related('customer')
     metrics = {'participants':participants.count(),'negotiations':negotiations.count(),'proposals':proposals.count(),'proposal_total':proposals.aggregate(value=Sum('total'))['value'] or Decimal('0'),'tasks':tasks.count(),'done':tasks.filter(status=Task.Status.DONE).count()}
-    return render(request,'projects/detail.html',{'project':project,'participants':participants,'negotiations':negotiations,'proposals':proposals,'tasks':tasks,'metrics':metrics})
+    task_rows=list(tasks)
+    used={task.project_stage_id for task in task_rows if task.project_stage_id}
+    stages=list(ProjectStage.objects.filter(company=company).filter(Q(is_active=True)|Q(pk__in=used)))
+    board=[{'stage':stage,'tasks':[task for task in task_rows if task.project_stage_id==stage.pk]} for stage in stages]
+    unassigned=[task for task in task_rows if not task.project_stage_id or task.project_stage_id not in {stage.pk for stage in stages}]
+    if unassigned or not stages:
+        board.append({'stage':None,'tasks':unassigned})
+    return render(request,'projects/detail.html',{'project':project,'participants':participants,'negotiations':negotiations,'proposals':proposals,'tasks':task_rows,'metrics':metrics,'board':board,'notes_form':ProjectNotesForm(instance=project)})
 
 
 @require_selected_company
@@ -62,10 +72,13 @@ def participant_form(request,pk,participant_id=None):
     with transaction.atomic():
         project=get_object_or_404(Project.objects.select_for_update(),pk=pk,company=company,is_active=True)
         participant=get_object_or_404(ProjectParticipant,pk=participant_id,project=project,customer__company=company) if participant_id else ProjectParticipant(project=project)
+        is_main=participant.pk and participant.customer_id==project.main_customer_id
         form=ParticipantForm(request.POST if request.method=='POST' else None,instance=participant,company=company,prefix='participant')
         if request.method=='POST' and form.is_valid():
             duplicate=project.participants.filter(customer=form.cleaned_data['customer']).exclude(pk=participant.pk)
-            if not participant.pk and project.participants.count() >= 100:
+            if is_main and form.cleaned_data['customer'].pk!=project.main_customer_id:
+                form.add_error('customer','Altere a empresa principal no cadastro do projeto antes de trocar este envolvido.')
+            elif not participant.pk and project.participants.count() >= 100:
                 form.add_error(None,'Este projeto já possui 100 envolvidos.')
             elif duplicate.exists():
                 form.add_error('customer','Este cliente já está envolvido no projeto.')
@@ -83,6 +96,24 @@ def participant_delete(request,pk,participant_id):
     with transaction.atomic():
         project=get_object_or_404(Project.objects.select_for_update(),pk=pk,company=company,is_active=True)
         participant=get_object_or_404(ProjectParticipant,pk=participant_id,project=project,customer__company=company)
+        if participant.customer_id==project.main_customer_id:
+            messages.warning(request,'Altere a empresa principal do projeto antes de excluir este envolvido.')
+            return redirect(reverse('projects:detail',args=[pk])+'#project-participants')
         participant.delete()
     messages.success(request,'Envolvido removido do projeto. O cadastro do cliente foi mantido.')
     return redirect(reverse('projects:detail',args=[pk])+'#project-participants')
+
+
+@require_selected_company
+@require_POST
+def project_notes(request,pk):
+    company=get_selected_company(request)
+    with transaction.atomic():
+        project=get_object_or_404(Project.objects.select_for_update(),pk=pk,company=company,is_active=True)
+        form=ProjectNotesForm(request.POST,instance=project)
+        if form.is_valid():
+            form.save()
+            messages.success(request,'Observações salvas com sucesso')
+        else:
+            messages.warning(request,'Não foi possível salvar as observações. Confira o texto.')
+    return redirect(reverse('projects:detail',args=[pk])+'#project-notes')

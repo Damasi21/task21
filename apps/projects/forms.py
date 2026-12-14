@@ -10,17 +10,33 @@ from .models import Project, ProjectParticipant
 class ProjectForm(forms.ModelForm):
     class Meta:
         model = Project
-        fields = ['name','start_date','end_date','responsible','status','description']
-        widgets = {'start_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'end_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'description':forms.Textarea(attrs={'rows':4})}
+        fields = ['name','main_customer','start_date','end_date','responsible','status','description']
+        widgets = {'main_customer':forms.HiddenInput(), 'start_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'end_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'description':forms.Textarea(attrs={'rows':4})}
 
     def __init__(self, *args, company, user, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.instance.pk and not self.instance.responsible_id:
             if not self.initial.get('responsible'):
                 self.initial['responsible'] = user.pk
+        self.fields['main_customer'].queryset = Customer.objects.filter(company=company).filter(Q(is_active=True)|Q(pk=self.instance.main_customer_id))
         self.fields['responsible'].queryset = get_user_model().objects.filter(is_active=True).filter(Q(company_memberships__company=company,company_memberships__is_active=True) | Q(pk=user.pk) | Q(pk=self.instance.responsible_id)).distinct()
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
+
+
+    @property
+    def main_customer_name(self):
+        value=str(self['main_customer'].value() or '')
+        customer=self.fields['main_customer'].queryset.filter(pk=value).first() if value.isdecimal() else None
+        return (customer.suggested_name or customer.name) if customer else ''
+
+
+class ProjectNotesForm(forms.ModelForm):
+    class Meta:
+        model=Project
+        fields=['description']
+        labels={'description':'Observações'}
+        widgets={'description':forms.Textarea(attrs={'class':'form-control','rows':6})}
 
 
 class ParticipantForm(forms.ModelForm):
@@ -64,6 +80,8 @@ class ScopedParticipants(BaseInlineFormSet):
         ids = set()
         for form in self.forms:
             item = getattr(form, 'cleaned_data', {}).get('id')
+            if item and item.customer_id==self.instance.main_customer_id and form.cleaned_data.get('DELETE'):
+                raise forms.ValidationError('A empresa principal deve permanecer entre os envolvidos.')
             if item and item.pk in ids:
                 raise forms.ValidationError('Envolvido repetido no formulário.')
             if item:

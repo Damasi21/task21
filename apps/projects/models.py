@@ -12,8 +12,9 @@ class Project(TenantModel):
         ON_HOLD = 'on_hold', 'Pausado'
         CANCELED = 'canceled', 'Cancelado'
 
+    main_customer = models.ForeignKey('customers.Customer',on_delete=models.SET_NULL,blank=True,null=True,related_name='main_projects',verbose_name='Empresa principal')
     name = models.CharField('Nome do projeto', max_length=180)
-    description = models.TextField('Descrição', blank=True)
+    description = models.TextField('Observações', blank=True)
     start_date = models.DateField('Data de início', blank=True, null=True)
     end_date = models.DateField('Data de término', blank=True, null=True)
     status = models.CharField('Situação', max_length=20, choices=Status.choices, default=Status.PLANNED)
@@ -25,6 +26,8 @@ class Project(TenantModel):
 
     def clean(self):
         super().clean()
+        if self.main_customer_id and self.main_customer.company_id != self.company_id:
+            raise ValidationError({'main_customer':'A empresa principal deve pertencer à mesma empresa do projeto.'})
         if self.start_date and self.end_date and self.end_date < self.start_date:
             raise ValidationError({'end_date':'O término não pode ser anterior ao início.'})
 

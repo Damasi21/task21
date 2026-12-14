@@ -51,7 +51,7 @@
         button.setAttribute('aria-label','Selecionar '+customer.name);
         button.addEventListener('click',()=>{
           if (!activeRow?.isConnected || activeRow.hidden) return;
-          activeRow.querySelector('input[name$="-customer"]').value=customer.id;
+          activeRow.querySelector('input[name$="-customer"], input[name="main_customer"]').value=customer.id;
           activeRow.querySelector('[data-project-customer-display]').value=customer.name;
           bootstrap.Modal.getOrCreateInstance(modal).hide();
         });
@@ -64,7 +64,7 @@
       if (error.name!=='AbortError') status.textContent=error.message;
     }
   }
-  modal.addEventListener('show.bs.modal',event=>{activeRow=event.relatedTarget?.closest('[data-participant-row]'); load(1);});
+  modal.addEventListener('show.bs.modal',event=>{activeRow=event.relatedTarget?.closest('[data-participant-row], [data-project-customer-target]'); load(1);});
   modal.addEventListener('shown.bs.modal',()=>search.elements.q.focus());
   modal.addEventListener('hidden.bs.modal',()=>{controller?.abort(); clearTimeout(timer); activeRow=null;});
   search.addEventListener('submit',event=>{event.preventDefault(); clearTimeout(timer); load(1);});

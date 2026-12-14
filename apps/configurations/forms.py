@@ -84,3 +84,8 @@ class ProjectRoleForm(forms.Form):
 
 class CompetitorForm(forms.Form):
     name = forms.CharField(label='Nome do concorrente',max_length=180,widget=forms.TextInput(attrs={'class':'form-control','placeholder':'Nome da empresa concorrente'}))
+
+
+class ProjectStageForm(forms.Form):
+    name=forms.CharField(label='Etapa',max_length=120,widget=forms.TextInput(attrs={'class':'form-control'}))
+    position=forms.IntegerField(label='Ordem',min_value=0,max_value=2147483647,required=False,initial=0,widget=forms.NumberInput(attrs={'class':'form-control','min':0}))

@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from apps.customers.models import Customer
 from apps.projects.models import Project
+from apps.configurations.models import ProjectStage
 from apps.opportunities.models import Opportunity
 from apps.common.forms import RegistrationTextMixin
 from .models import Task
@@ -29,9 +30,9 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["project", "customer", "title", "assigned_to", "task_type", "outcome", "description", "opportunity", "status", "priority", "due_at", "completed_at"]
+        fields = ["project", "project_stage", "planned_start_date", "customer", "title", "assigned_to", "task_type", "outcome", "description", "opportunity", "status", "priority", "due_at", "completed_at"]
         labels = {"title": "Assunto", "customer": "Cliente", "opportunity": "Negociação", "assigned_to": "Responsável", "status": "Situação", "priority": "Prioridade", "due_at": "Prazo", "completed_at": "Data de conclusão da tarefa", "description": "Descrição da tarefa"}
-        widgets = {"opportunity": NegotiationSelect(attrs={"data-task-opportunity": "true"}), "task_type": forms.RadioSelect(), "outcome": forms.RadioSelect(),
+        widgets = {"planned_start_date":forms.DateInput(format="%Y-%m-%d",attrs={"type":"date"}), "opportunity": NegotiationSelect(attrs={"data-task-opportunity": "true"}), "task_type": forms.RadioSelect(), "outcome": forms.RadioSelect(),
             "due_at": forms.HiddenInput(),
             "completed_at": forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
             "description": forms.Textarea(attrs={"rows": 5, "placeholder": "O que foi tratado e quais os próximos passos"}),
@@ -40,6 +41,8 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
     def __init__(self, *args, company, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.was_done = self.instance.status == "done"
+        self.fields['project_stage'].queryset = ProjectStage.objects.filter(company=company).filter(Q(is_active=True)|Q(pk=self.instance.project_stage_id))
+        self.fields['project_stage'].empty_label = 'Sem etapa'
         self.fields['project'].queryset = Project.objects.filter(company=company).filter(Q(is_active=True)|Q(pk=self.instance.project_id))
         self.fields['project'].empty_label = 'Sem projeto'
         self.fields['project'].widget.attrs['data-task-project'] = 'true'
@@ -83,6 +86,9 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
                 self.add_error("opportunity", "A negociação deve pertencer ao cliente selecionado.")
             else:
                 data["customer"] = opportunity.customer
+        effective_project=opportunity.project if opportunity else data.get('project')
+        if data.get('project_stage') and not effective_project:
+            self.add_error('project_stage','Vincule a atividade a um projeto para definir a etapa.')
         date, time = data.get("task_date"), data.get("task_time")
         if bool(date) != bool(time):
             self.add_error("task_date" if not date else "task_time", "Informe a data e o horário da tarefa juntos.")
