@@ -10,7 +10,7 @@
       <h1>{{ config.title }}</h1>
       <p>Cadastre, edite ou exclua {{ config.singular }} da empresa selecionada.</p>
     </div>
-    <a class="secondary-action" href="{% url 'configurations:home' %}">
+    <a class="secondary-action" href="{% if config.type == 'status' or config.type == 'tag' or config.type == 'segment' or config.type == 'salesperson' %}{% url 'configurations:registrations' %}{% else %}{% url 'configurations:home' %}{% endif %}">
       <i data-lucide="arrow-left"></i>
       <span>Voltar</span>
     </a>

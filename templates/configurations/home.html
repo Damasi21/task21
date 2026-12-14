@@ -7,9 +7,10 @@
   <div class="module-header">
     <div>
       <span class="module-eyebrow">Configurações</span>
-      <h1>Cadastros do sistema</h1>
+      <h1>{{ page_title|default:'Cadastros do sistema' }}</h1>
       <p>Configure as listas auxiliares usadas nos clientes e nas rotinas comerciais.</p>
     </div>
+    {% if back_url %}<a class="secondary-action" href="{{ back_url }}"><i data-lucide="arrow-left"></i>Voltar</a>{% endif %}
   </div>
 
   <div class="settings-card-grid">

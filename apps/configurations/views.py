@@ -16,9 +16,7 @@ from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, Pro
 from .models import Competitor, ProjectRole, ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
 
 
-@require_selected_company
-def home(request):
-    company = get_selected_company(request)
+def _settings_cards(company):
     cards = [
         {
             "type": "group",
@@ -78,7 +76,22 @@ def home(request):
         "subtitle": "Parâmetros do sistema",
         "url": reverse("configurations:parameters"),
     })
-    return render(request, "configurations/home.html", {"cards": cards})
+    return cards
+
+
+@require_selected_company
+def home(request):
+    moved = {'status','tag','segment','salesperson'}
+    cards = [card for card in _settings_cards(get_selected_company(request)) if card['type'] not in moved]
+    cards.insert(1, {'type':'registrations','title':'Cadastros','lucide_icon':'notebook-tabs','subtitle':'Status, tags, segmento e vendedor','url':reverse('configurations:registrations')})
+    return render(request, 'configurations/home.html', {'cards':cards})
+
+
+@require_selected_company
+def registration_settings(request):
+    all_cards = {card['type']:card for card in _settings_cards(get_selected_company(request))}
+    cards = [all_cards[key] for key in ['status','tag','segment','salesperson']]
+    return render(request,'configurations/home.html',{'cards':cards,'page_title':'Cadastros','back_url':reverse('configurations:home')})
 
 
 @require_selected_company
