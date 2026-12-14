@@ -25,6 +25,7 @@
         <details class="nav-group" {% if request.resolver_match.app_name == 'opportunities' %}open{% endif %}>
           <summary class="nav-link nav-group-toggle {% if request.resolver_match.app_name == 'opportunities' %}active{% endif %}"><i data-lucide="handshake"></i><span>Negociações</span><i class="nav-chevron" data-lucide="chevron-down"></i></summary>
           <div class="nav-submenu">
+            <a class="nav-link {% if request.resolver_match.app_name == 'opportunities' and request.resolver_match.url_name != 'kanban' %}active{% endif %}" href="{% url 'opportunities:list' %}"><i data-lucide="list"></i><span>Negociações</span></a>
             <a class="nav-link {% if request.resolver_match.url_name == 'kanban' %}active{% endif %}" href="{% url 'opportunities:kanban' %}"><i data-lucide="columns-3"></i><span>Kanban</span></a>
             <span class="nav-link nav-coming-soon" aria-disabled="true"><i data-lucide="folder-kanban"></i><span>Projetos</span><small>Em breve</small></span>
           </div>
