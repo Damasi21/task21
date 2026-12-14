@@ -5,6 +5,8 @@ from apps.common.models import TenantModel
 
 
 class Proposal(TenantModel):
+    project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, blank=True, null=True, related_name='%(app_label)s_items', verbose_name='Projeto')
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Rascunho"
         SENT = "sent", "Enviada"
@@ -47,6 +49,10 @@ class Proposal(TenantModel):
 
     def clean(self):
         super().clean()
+        if self.project_id and self.project.company_id != self.company_id:
+            raise ValidationError({'project':'O projeto deve pertencer à mesma empresa.'})
+        if self.project_id and self.opportunity_id and self.project_id != self.opportunity.project_id:
+            raise ValidationError({'project':'O projeto deve ser definido pela negociação vinculada.'})
         if self.opportunity_id and (self.opportunity.company_id != self.company_id or self.opportunity.customer_id != self.customer_id):
             raise ValidationError({"opportunity": "A negociação deve pertencer à mesma empresa e ao mesmo cliente da proposta."})
 

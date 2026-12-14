@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Projetos | Task21{% endblock %}
+{% block content %}
+<section class="module-page">
+<div class="module-header"><div><span class="module-eyebrow">Projetos</span><h1>Cadastro de projetos</h1><p>Dê dois cliques na linha para abrir o acompanhamento do projeto.</p></div><a class="primary-action" href="{% url 'projects:create' %}"><i data-lucide="plus"></i>Incluir</a></div>
+<form class="module-toolbar" method="get"><label class="search-field"><i data-lucide="search"></i><input type="search" name="q" value="{{ query }}" placeholder="Buscar por nome ou descrição"></label><button class="secondary-action">Buscar</button></form>
+<div class="table-panel"><table class="data-table"><thead><tr><th>Projeto</th><th>Início</th><th>Término</th><th>Responsável</th><th>Situação</th></tr></thead><tbody>
+{% for project in page_obj %}<tr data-project-url="{% url 'projects:detail' project.pk %}" tabindex="0" title="Dê dois cliques para abrir o projeto"><td><a class="table-link" href="{% url 'projects:detail' project.pk %}">{{ project.name }}</a></td><td>{{ project.start_date|date:'d/m/Y'|default:'—' }}</td><td>{{ project.end_date|date:'d/m/Y'|default:'—' }}</td><td>{{ project.responsible|default:'Não informado' }}</td><td>{{ project.get_status_display }}</td></tr>{% empty %}<tr><td colspan="5" class="empty-row">Nenhum projeto encontrado.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="module-toolbar" aria-label="Páginas de projetos">{% if page_obj.has_previous %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.previous_page_number }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="secondary-action" href="?q={{ query|urlencode }}&page={{ page_obj.next_page_number }}">Próxima</a>{% endif %}</nav>{% endif %}
+</section>{% endblock %}

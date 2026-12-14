@@ -3,6 +3,7 @@ from django import forms
 from django.db.models import Q
 from django.forms import inlineformset_factory, BaseInlineFormSet
 from apps.customers.models import Customer
+from apps.projects.models import Project
 from apps.configurations.models import PaymentCondition
 from apps.products.models import Product
 from apps.services.models import Service
@@ -14,7 +15,7 @@ class ProposalForm(forms.ModelForm):
 
     class Meta:
         model = Proposal
-        fields = ['customer', 'payment_terms', 'freight_amount', 'freight_details', 'additional_info', 'notes', 'status', 'valid_until', 'discount']
+        fields = ['project', 'customer', 'payment_terms', 'freight_amount', 'freight_details', 'additional_info', 'notes', 'status', 'valid_until', 'discount']
         labels = {'customer': 'Cliente', 'payment_terms': 'Forma de pagamento', 'freight_amount': 'Valor do frete', 'freight_details': 'Informações do frete', 'additional_info': 'Informações adicionais', 'notes': 'Observações', 'status': 'Situação', 'valid_until': 'Validade da proposta', 'discount': 'Desconto geral (R$)'}
         widgets = {'customer': forms.HiddenInput(), 'valid_until': forms.DateInput(format='%Y-%m-%d', attrs={'type':'date'}), 'freight_details': forms.Textarea(attrs={'rows':3}), 'additional_info': forms.Textarea(attrs={'rows':5}), 'notes': forms.Textarea(attrs={'rows':5})}
 
@@ -24,6 +25,11 @@ class ProposalForm(forms.ModelForm):
         if self.instance.payment_terms and self.instance.payment_terms not in dict(choices):
             choices.append((self.instance.payment_terms, self.instance.payment_terms))
         self.fields['payment_terms'].choices = [('', 'Selecione')] + choices
+        self.fields['project'].queryset = Project.objects.filter(company=company).filter(Q(is_active=True)|Q(pk=self.instance.project_id)|Q(pk=self.instance.opportunity.project_id if self.instance.opportunity_id else None))
+        self.fields['project'].empty_label = 'Sem projeto'
+        if self.instance.opportunity_id:
+            self.fields['project'].disabled = True
+            self.initial['project'] = self.instance.opportunity.project_id
         self.fields['customer'].queryset = Customer.objects.filter(company=company).filter(Q(is_active=True) | Q(pk=self.instance.customer_id))
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
@@ -32,6 +38,8 @@ class ProposalForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if self.instance.opportunity_id:
+            cleaned['project'] = None
         for name in ['freight_amount', 'discount']:
             if cleaned.get(name) is not None and cleaned[name] < 0:
                 self.add_error(name, 'O valor não pode ser negativo.')

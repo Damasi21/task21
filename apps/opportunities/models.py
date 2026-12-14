@@ -1,11 +1,14 @@
 from django.conf import settings
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.common.models import TenantModel
 
 
 class Opportunity(TenantModel):
+    project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, blank=True, null=True, related_name='%(app_label)s_items', verbose_name='Projeto')
+
     class Temperature(models.TextChoices):
         COLD = "cold", "Frio"
         WARM = "warm", "Morno"
@@ -42,6 +45,11 @@ class Opportunity(TenantModel):
         ]
         verbose_name = "oportunidade"
         verbose_name_plural = "oportunidades"
+
+    def clean(self):
+        super().clean()
+        if self.project_id and self.project.company_id != self.company_id:
+            raise ValidationError({'project':'O projeto deve pertencer à mesma empresa.'})
 
     def __str__(self):
         return f"{self.number} - {self.title}" if self.pk else self.title

@@ -4,6 +4,7 @@ from django.db.models import Q
 from django.utils import timezone
 from apps.common.forms import RegistrationTextMixin, normalize_registration_text
 from apps.customers.models import Customer
+from apps.projects.models import Project
 from apps.configurations.models import KanbanColumn
 from apps.tasks.models import Task
 from .models import Opportunity
@@ -21,12 +22,16 @@ class NegotiationForm(RegistrationTextMixin, forms.ModelForm):
 
     class Meta:
         model = Opportunity
-        fields = ["title", "customer", "temperature", "kanban_column", "amount", "expected_close_date", "description"]
+        fields = ["title", "customer", "project", "temperature", "kanban_column", "amount", "expected_close_date", "description"]
         labels = {"title": "Nome da negociação", "kanban_column": "Etapa do Kan Ban", "expected_close_date": "Previsão de fechamento", "description": "Informações da negociação"}
         widgets = {"expected_close_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}), "description": forms.Textarea(attrs={"rows": 4})}
 
     def __init__(self, *args, company, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields['project'].queryset = Project.objects.filter(company=company).filter(Q(is_active=True) | Q(pk=self.instance.project_id))
+        self.fields['project'].empty_label = 'Sem projeto'
+        if not self.is_bound and not self.instance.pk:
+            self.fields['project'].initial = self.initial.get('project')
         self.fields["customer"].queryset = Customer.objects.filter(company=company, is_active=True)
         self.fields["kanban_column"].queryset = KanbanColumn.objects.filter(company=company, is_active=True)
         if self.instance.pk:

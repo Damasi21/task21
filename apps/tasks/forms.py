@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from apps.customers.models import Customer
+from apps.projects.models import Project
 from apps.opportunities.models import Opportunity
 from apps.common.forms import RegistrationTextMixin
 from .models import Task
@@ -15,6 +16,7 @@ class NegotiationSelect(forms.Select):
         instance = getattr(value, "instance", None)
         if instance is not None and instance.customer_id:
             option["attrs"]["data-customer-id"] = str(instance.customer_id)
+            option["attrs"]["data-project-id"] = str(instance.project_id or "")
         return option
 
 
@@ -27,7 +29,7 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ["customer", "title", "assigned_to", "task_type", "outcome", "description", "opportunity", "status", "priority", "due_at", "completed_at"]
+        fields = ["project", "customer", "title", "assigned_to", "task_type", "outcome", "description", "opportunity", "status", "priority", "due_at", "completed_at"]
         labels = {"title": "Assunto", "customer": "Cliente", "opportunity": "Negociação", "assigned_to": "Responsável", "status": "Situação", "priority": "Prioridade", "due_at": "Prazo", "completed_at": "Data de conclusão da tarefa", "description": "Descrição da tarefa"}
         widgets = {"opportunity": NegotiationSelect(attrs={"data-task-opportunity": "true"}), "task_type": forms.RadioSelect(), "outcome": forms.RadioSelect(),
             "due_at": forms.HiddenInput(),
@@ -38,6 +40,9 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
     def __init__(self, *args, company, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.was_done = self.instance.status == "done"
+        self.fields['project'].queryset = Project.objects.filter(company=company).filter(Q(is_active=True)|Q(pk=self.instance.project_id))
+        self.fields['project'].empty_label = 'Sem projeto'
+        self.fields['project'].widget.attrs['data-task-project'] = 'true'
         self.fields["customer"].queryset = Customer.objects.filter(company=company, is_active=True)
         self.fields["customer"].label_from_instance = lambda obj: obj.suggested_name or obj.name
         self.fields["customer"].empty_label = "Selecione o cliente ou empresa"
@@ -68,6 +73,11 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
         data = super().clean()
         opportunity, customer = data.get("opportunity"), data.get("customer")
         if opportunity:
+            project = data.get('project')
+            if project and project.pk != opportunity.project_id:
+                self.add_error('project','O projeto deve ser o mesmo da negociação. Para uma tarefa geral, remova a negociação.')
+            else:
+                data['project'] = None  # The negotiation remains the single source of the project.
             if customer and customer.pk != opportunity.customer_id:
                 self.add_error("opportunity", "A negociação deve pertencer ao cliente selecionado.")
             else:

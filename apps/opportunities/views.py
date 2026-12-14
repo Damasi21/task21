@@ -43,7 +43,10 @@ def negotiation_list(request):
 def negotiation_form(request, pk=None):
     company = get_selected_company(request)
     item = get_object_or_404(negotiations(company), pk=pk) if pk else Opportunity(company=company, owner=request.user)
-    form = NegotiationForm(request.POST if request.method == "POST" else None, instance=item, company=company)
+    initial = {}
+    if not pk and request.GET.get('project','').isdigit():
+        initial['project'] = request.GET['project']
+    form = NegotiationForm(request.POST if request.method == "POST" else None, instance=item, company=company, initial=initial)
     if request.method == "POST" and form.is_valid():
         item = form.save()
         messages.success(request, "Salvo com sucesso")
@@ -74,7 +77,7 @@ def negotiation_detail(request, pk):
     company = get_selected_company(request)
     item = get_object_or_404(negotiations(company), pk=pk)
     proposal = Proposal.objects.filter(company=company, opportunity=item, customer=item.customer).first()
-    available = Proposal.objects.filter(company=company, customer=item.customer, opportunity__isnull=True, is_active=True)
+    available = Proposal.objects.filter(company=company, customer=item.customer, opportunity__isnull=True, is_active=True).filter(Q(project__isnull=True)|Q(project_id=item.project_id))
     return render(request, "opportunities/detail.html", {"negotiation": item, "proposal": proposal, "available_proposals": available})
 
 
@@ -112,10 +115,10 @@ def link_proposal(request, pk):
             item = Opportunity.objects.select_for_update().get(pk=item.pk)
             if Proposal.objects.filter(opportunity=item).exists():
                 messages.warning(request, "Esta negociação já possui uma proposta vinculada.")
-            elif Proposal.objects.filter(pk=proposal.pk, opportunity__isnull=True).update(opportunity=item):
+            elif Proposal.objects.filter(pk=proposal.pk, opportunity__isnull=True).filter(Q(project__isnull=True)|Q(project_id=item.project_id)).update(opportunity=item, project=None):
                 messages.success(request, "Salvo com sucesso")
             else:
-                messages.warning(request, "A proposta já foi vinculada a outra negociação.")
+                messages.warning(request, "A proposta já foi vinculada a outra negociação ou pertence a outro projeto.")
     except IntegrityError:
         messages.warning(request, "Esta negociação já possui uma proposta vinculada.")
     return redirect("opportunities:detail", pk=pk)

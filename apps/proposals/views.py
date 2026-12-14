@@ -45,7 +45,10 @@ def proposal_form(request, pk=None):
     with transaction.atomic():
         proposal = get_object_or_404(proposal_scope(company).select_for_update(), pk=pk) if pk else Proposal(company=company)
         data = request.POST if request.method == 'POST' else None
-        form = ProposalForm(data, instance=proposal, company=company)
+        initial = {}
+        if not pk and request.GET.get('project','').isdigit():
+            initial['project'] = request.GET['project']
+        form = ProposalForm(data, instance=proposal, company=company, initial=initial)
         sets = {}
         for kind in ['products', 'services']:
             qs = ProposalItem.objects.filter(proposal=proposal, company=company) if proposal.pk else ProposalItem.objects.none()

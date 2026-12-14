@@ -1,0 +1,53 @@
+from django import forms
+from django.contrib.auth import get_user_model
+from django.db.models import Q
+from django.forms import BaseInlineFormSet, inlineformset_factory
+from apps.customers.models import Customer
+from .models import Project, ProjectParticipant
+
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ['name','start_date','end_date','responsible','status','description']
+        widgets = {'start_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'end_date':forms.DateInput(format='%Y-%m-%d',attrs={'type':'date'}), 'description':forms.Textarea(attrs={'rows':4})}
+
+    def __init__(self, *args, company, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['responsible'].queryset = get_user_model().objects.filter(is_active=True).filter(Q(company_memberships__company=company,company_memberships__is_active=True) | Q(pk=user.pk) | Q(pk=self.instance.responsible_id)).distinct()
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+
+class ParticipantForm(forms.ModelForm):
+    class Meta:
+        model = ProjectParticipant
+        fields = ['customer','role']
+
+    def __init__(self, *args, company, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['customer'].queryset = Customer.objects.filter(company=company).filter(Q(is_active=True) | Q(pk=self.instance.customer_id))
+        self.fields['customer'].label_from_instance = lambda obj: obj.suggested_name or obj.name
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+
+class ScopedParticipants(BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        form.fields['id'].queryset = ProjectParticipant.objects.filter(project_id=self.instance.pk) if self.instance.pk else ProjectParticipant.objects.none()
+
+    def clean(self):
+        super().clean()
+        if self.is_bound and self.initial_form_count() != len(self.get_queryset()):
+            raise forms.ValidationError('Os envolvidos mudaram. Reabra o projeto e tente novamente.')
+        ids = set()
+        for form in self.forms:
+            item = getattr(form, 'cleaned_data', {}).get('id')
+            if item and item.pk in ids:
+                raise forms.ValidationError('Envolvido repetido no formulário.')
+            if item:
+                ids.add(item.pk)
+
+
+ParticipantFormSet = inlineformset_factory(Project, ProjectParticipant, form=ParticipantForm, formset=ScopedParticipants, extra=1, can_delete=True, max_num=100, validate_max=True, absolute_max=100)

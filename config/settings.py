@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     'apps.contacts',
     'apps.products',
     'apps.services',
+    'apps.projects',
     'apps.opportunities',
     'apps.tasks',
     'apps.proposals',

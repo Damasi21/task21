@@ -1,11 +1,14 @@
 from django.conf import settings
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from apps.common.models import TenantModel
 
 
 class Task(TenantModel):
+    project = models.ForeignKey('projects.Project', on_delete=models.SET_NULL, blank=True, null=True, related_name='%(app_label)s_items', verbose_name='Projeto')
+
     class Status(models.TextChoices):
         TODO = "todo", "Em aberto"
         IN_PROGRESS = "in_progress", "Em andamento"
@@ -53,6 +56,13 @@ class Task(TenantModel):
         ]
         verbose_name = "tarefa"
         verbose_name_plural = "tarefas"
+
+    def clean(self):
+        super().clean()
+        if self.project_id and self.project.company_id != self.company_id:
+            raise ValidationError({'project':'O projeto deve pertencer à mesma empresa.'})
+        if self.project_id and self.opportunity_id and self.project_id != self.opportunity.project_id:
+            raise ValidationError({'project':'O projeto deve ser o mesmo da negociação.'})
 
     def get_display_status(self, now=None):
         # Completion/cancellation take precedence over the scheduled date.

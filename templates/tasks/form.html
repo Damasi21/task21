@@ -10,7 +10,8 @@
       <label class="task-field">{{ form.opportunity.label }}{{ form.opportunity }}{{ form.opportunity.errors }}</label>
       <label class="task-field">{{ form.customer.label }}{{ form.customer }}{{ form.customer.errors }}</label>
     </div>
-    <p class="task-association-hint" data-task-customer-hint role="status">Selecione uma negociação para preencher o cliente, ou escolha apenas o cliente para uma tarefa de relacionamento.</p>
+    <label class="task-field">{{ form.project.label }}{{ form.project }}{{ form.project.errors }}</label>
+    <p class="task-association-hint" data-task-customer-hint role="status">Selecione uma negociação para preencher o cliente e o projeto, ou escolha um projeto para uma tarefa geral.</p>
     <label class="task-field">{{ form.title.label }}{{ form.title }}{{ form.title.errors }}</label>
     <div class="task-schedule-grid"><label class="task-field">{{ form.task_date.label }}{{ form.task_date }}{{ form.task_date.errors }}</label><label class="task-field">{{ form.task_time.label }}{{ form.task_time }}{{ form.task_time.errors }}</label><label class="task-field">{{ form.assigned_to.label }}{{ form.assigned_to }}{{ form.assigned_to.errors }}</label></div>
     <label class="task-urgent">{{ form.urgent }}<span>Urgente</span></label>{{ form.urgent.errors }}
@@ -29,4 +30,4 @@
 </section>
 {% endblock %}
 
-{% block extra_scripts %}<script src="{% static 'js/task-associations.js' %}" defer></script><script src="{% static 'js/task-dictation.js' %}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/task-associations.js' %}?v=projects" defer></script><script src="{% static 'js/task-dictation.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,1 @@
+<tr data-participant-row><td>{% for field in row.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}{{ row.non_field_errors }}{{ row.customer }}{{ row.customer.errors }}</td><td>{{ row.role }}{{ row.role.errors }}</td><td><span hidden>{{ row.DELETE }}</span><button class="secondary-action" type="button" data-remove-participant>Remover</button></td></tr>

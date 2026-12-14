@@ -3114,3 +3114,7 @@ tr[data-proposal-url]:hover, tr[data-proposal-url]:focus-visible { background:#f
 .sidebar-footer-nav { display:flex; flex-direction:column; gap:4px; margin-top:auto; padding-top:18px; }
 .sidebar .nav-group-toggle:focus-visible { outline:2px solid #e6b24d; outline-offset:2px; }
 @media (max-width:1100px) { .sidebar .sidebar-organized { min-height:0; } .home-focus .sidebar .sidebar-organized { min-height:calc(100dvh - 200px); } }
+
+tr[data-project-url] { cursor:pointer; }
+tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f6ff; }
+.project-detail-page .form-card { margin-bottom:20px; }

@@ -181,3 +181,16 @@ A reserva de números ocorre dentro da transação de salvamento, serializada
 por empresa, e considera números já existentes. Os códigos antigos são
 preservados. A condição selecionada é armazenada como texto na proposta;
 renomear ou inativar uma condição não modifica documentos anteriores.
+
+### Projetos
+
+A rotina `/projetos/` mantém projetos separados das negociações, com nome,
+descrição, datas, responsável, situação e vários clientes envolvidos, cada qual
+com um papel. A negociação possui um projeto opcional. Propostas e tarefas
+podem ser diretamente de um projeto quando não possuem negociação, ou herdar
+o projeto da negociação. Ao vincular uma proposta avulsa a uma negociação,
+um projeto diferente é rejeitado e a associação direta é eliminada quando
+compatível. Assim, mudar o projeto da negociação move a exibição dos registros
+ligados, sem duplicar registros ou totais. O painel mostra os envolvidos,
+negociações, propostas e tarefas, com atalhos para criar registros no contexto.
+Consultas e formulários restringem todas as associações à empresa selecionada.

@@ -17,12 +17,14 @@ def workspace(request, pk=None):
             initial["customer"] = request.GET["customer"]
         if not pk and request.GET.get("opportunity", "").isdigit():
             initial["opportunity"] = request.GET["opportunity"]
+        if not pk and request.GET.get('project','').isdigit():
+            initial['project'] = request.GET['project']
         form = TaskForm(request.POST or None, instance=obj, initial=initial, company=company, user=request.user)
         if request.method == "POST" and form.is_valid():
             saved = form.save()
             if request.POST.get("action") == "schedule_next":
                 from urllib.parse import urlencode
-                return redirect(reverse("tasks:create") + "?" + urlencode({"customer": saved.customer_id or "", "opportunity": saved.opportunity_id or ""}))
+                return redirect(reverse("tasks:create") + "?" + urlencode({"customer": saved.customer_id or "", "opportunity": saved.opportunity_id or "", "project": saved.project_id or ""}))
             return redirect("tasks:list")
         return render(request, "tasks/form.html", {"task": obj, "form": form, "back": reverse("tasks:list")})
     status = request.GET.get("status", "")
