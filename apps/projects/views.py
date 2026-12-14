@@ -6,13 +6,16 @@ from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
+from django.http import JsonResponse
+from django.utils import timezone
+from django.template.loader import render_to_string
 from apps.companies.utils import get_selected_company, require_selected_company
 from apps.opportunities.models import Opportunity
 from apps.proposals.models import Proposal
 from apps.tasks.models import Task
 from apps.configurations.models import ProjectStage
 from .models import Project, ProjectParticipant
-from .forms import ProjectForm, ParticipantFormSet, ParticipantForm, ProjectNotesForm
+from .forms import ProjectForm, ParticipantFormSet, ParticipantForm, ProjectNotesForm, ActivityInlineForm
 
 
 @require_selected_company
@@ -57,6 +60,8 @@ def project_detail(request, pk):
     participants = project.participants.filter(customer__company=company).select_related('customer')
     metrics = {'participants':participants.count(),'negotiations':negotiations.count(),'proposals':proposals.count(),'proposal_total':proposals.aggregate(value=Sum('total'))['value'] or Decimal('0'),'tasks':tasks.count(),'done':tasks.filter(status=Task.Status.DONE).count()}
     task_rows=list(tasks)
+    for task in task_rows:
+        task.inline_form=ActivityInlineForm(instance=task,company=company,user=request.user)
     used={task.project_stage_id for task in task_rows if task.project_stage_id}
     stages=list(ProjectStage.objects.filter(company=company).filter(Q(is_active=True)|Q(pk__in=used)))
     board=[{'stage':stage,'tasks':[task for task in task_rows if task.project_stage_id==stage.pk]} for stage in stages]
@@ -117,3 +122,20 @@ def project_notes(request,pk):
         else:
             messages.warning(request,'Não foi possível salvar as observações. Confira o texto.')
     return redirect(reverse('projects:detail',args=[pk])+'#project-notes')
+
+
+@require_selected_company
+@require_POST
+def activity_update(request,pk,task_id):
+    company=get_selected_company(request)
+    with transaction.atomic():
+        project=get_object_or_404(Project,pk=pk,company=company,is_active=True)
+        related=Q(project=project,opportunity__isnull=True)|Q(opportunity__project=project,opportunity__company=company)
+        task=get_object_or_404(Task.objects.select_for_update(of=('self',)).filter(related).filter(Q(customer__isnull=True)|Q(customer__company=company)),pk=task_id,company=company,is_active=True)
+        form=ActivityInlineForm(request.POST,instance=task,company=company,user=request.user)
+        if not form.is_valid():
+            return JsonResponse({'errors':form.errors},status=400)
+        # Limit this operation to the four editable fields, preserving task results and links.
+        form.save(commit=False)
+        task.save(update_fields=['assigned_to','priority','planned_start_date','due_at','updated_at'])
+        return JsonResponse({'timeline':render_to_string('projects/activity_timeline.html',{'task':task}),'responsible':str(task.assigned_to) if task.assigned_to else 'Não informado','due':timezone.localtime(task.due_at).strftime('%d/%m/%Y %H:%M') if task.due_at else '—'})

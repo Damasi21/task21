@@ -227,3 +227,8 @@ A timeline mostra tempo decorrido: azul para início futuro, verde dentro do
 prazo, amarelo até três dias do vencimento, vermelho vencido e cinza para
 encerradas ou sem período. Não representa percentual executado. O texto anterior
 do projeto é preservado como Observações e pode ser editado na respectiva aba.
+
+No quadro, responsável, prioridade, início previsto e prazo podem ser alterados
+na própria linha. O botão Salvar aplica os quatro campos juntos, valida o período
+e atualiza a timeline e a aba Tarefas sem navegar. O endpoint aceita somente POST,
+valida empresa/projeto e responsáveis permitidos e preserva os demais dados da tarefa.

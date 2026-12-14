@@ -3171,3 +3171,11 @@ tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f
 .project-notes-form { padding:20px; }
 .role-settings-edit.project-stage-editor { grid-template-columns:minmax(0,1fr) 90px auto; }
 @media(max-width:650px) { .project-identity { grid-template-columns:1fr; } .project-stage-group > header { align-items:flex-start; flex-wrap:wrap; } }
+
+/* Project activity editing */
+.project-board-table { min-width:1450px; }
+.project-board-table select { min-width:135px; }
+.project-board-table input[type="date"] { min-width:145px; }
+.project-board-table input[type="datetime-local"] { min-width:205px; }
+[data-activity-feedback] { display:block; max-width:220px; margin-top:6px; font-size:12px; color:#168357; }
+[data-activity-feedback].activity-save-error { color:#b42318; }

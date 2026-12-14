@@ -98,3 +98,48 @@ class ProjectBoardTests(TestCase):
         self.client.post(url,{'action':'delete','item_id':stage.pk})
         stage.refresh_from_db()
         self.assertFalse(stage.is_active)
+
+
+class ProjectActivityInlineTests(TestCase):
+    setUp = ProjectBoardTests.setUp
+    def test_inline_updates_only_allowed_fields_and_timeline(self):
+        task=Task.objects.create(company=self.company,project=self.project,title='Atividade',description='Preservada',status='done',outcome='effective',assigned_to=self.user,completed_at=timezone.now())
+        url=reverse('projects:activity_update',args=[self.project.pk,task.pk])
+        data={'assigned_to':self.user.pk,'priority':'urgent','planned_start_date':'2026-12-10','due_at':'2026-12-20T14:30','title':'Tentativa','status':'todo','project': ''}
+        response=self.client.post(url,data)
+        self.assertEqual(response.status_code,200)
+        self.assertIn('timeline',response.json())
+        task.refresh_from_db()
+        self.assertEqual(task.title,'Atividade')
+        self.assertEqual(task.description,'Preservada')
+        self.assertEqual(task.status,'done')
+        self.assertEqual(task.outcome,'effective')
+        self.assertEqual(task.priority,'urgent')
+        self.assertEqual(task.planned_start_date,date(2026,12,10))
+        self.assertEqual(timezone.localtime(task.due_at).hour,14)
+        self.assertContains(self.client.get(reverse('projects:detail',args=[self.project.pk])),url)
+        for change in [{'priority':'invalid'},{'planned_start_date':'2026-12-30'},{'assigned_to':get_user_model().objects.create_user(username='outside').pk}]:
+            self.assertEqual(self.client.post(url,dict(data,**change)).status_code,400)
+            task.refresh_from_db()
+            self.assertEqual(task.priority,'urgent')
+            self.assertEqual(task.planned_start_date,date(2026,12,10))
+        self.assertEqual(self.client.get(url).status_code,405)
+        self.assertEqual(self.client.post(url,dict(data,planned_start_date='',due_at='')).status_code,200)
+        task.refresh_from_db()
+        self.assertIsNone(task.due_at)
+        self.assertIsNone(task.planned_start_date)
+
+    def test_inline_scopes_project_and_includes_negotiation_tasks(self):
+        from apps.opportunities.models import Opportunity
+        opportunity=Opportunity.objects.create(company=self.company,customer=self.customer,title='Negociação',project=self.project)
+        task=Task.objects.create(company=self.company,opportunity=opportunity,title='Ligada à negociação')
+        url=reverse('projects:activity_update',args=[self.project.pk,task.pk])
+        data={'assigned_to':self.user.pk,'priority':'high','planned_start_date':'','due_at':''}
+        self.assertEqual(self.client.post(url,data).status_code,200)
+        other_project=Project.objects.create(company=self.company,name='Outro')
+        self.assertEqual(self.client.post(reverse('projects:activity_update',args=[other_project.pk,task.pk]),data).status_code,404)
+        foreign=Task.objects.create(company=self.other,project=self.project,title='Privada')
+        self.assertEqual(self.client.post(reverse('projects:activity_update',args=[self.project.pk,foreign.pk]),data).status_code,404)
+        task.refresh_from_db()
+        self.assertIsNone(task.project_id)
+        self.assertEqual(task.opportunity_id,opportunity.pk)
