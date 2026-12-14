@@ -133,3 +133,14 @@ class ProjectTests(TestCase):
         proposal.refresh_from_db()
         self.assertEqual(proposal.opportunity_id,negotiation.pk)
         self.assertIsNone(proposal.project_id)
+
+    def test_logged_in_user_is_default_responsible_and_edit_preserves_assignment(self):
+        response=self.client.get(reverse('projects:create'))
+        self.assertEqual(response.context['form']['responsible'].value(),self.user.pk)
+        response=self.client.get(reverse('tasks:create'))
+        self.assertEqual(response.context['form']['assigned_to'].value(),self.user.pk)
+        other_user=get_user_model().objects.create_user(username='other-responsible',password='test')
+        self.project.responsible=other_user
+        self.project.save(update_fields=['responsible'])
+        response=self.client.get(reverse('projects:update',args=[self.project.pk]))
+        self.assertEqual(response.context['form']['responsible'].value(),other_user.pk)
