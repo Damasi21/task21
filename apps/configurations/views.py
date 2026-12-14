@@ -68,8 +68,8 @@ def home(request):
         "subtitle": "Colunas e pontuação das etapas",
         "url": reverse("configurations:kanban"),
     })
-    cards.append({'type':'projects','title':'Projetos','lucide_icon':'folder-kanban','subtitle':'Papéis dos envolvidos','url':reverse('configurations:projects')})
-    cards.append({'type':'proposals', 'title':'Propostas', 'lucide_icon':'file-text', 'subtitle':'Numeração e condições de pagamento', 'url':reverse('configurations:proposals')})
+    cards.append({'type':'projects','title':'Projetos','icon':'/media/projetos.png','subtitle':'Papéis dos envolvidos','url':reverse('configurations:projects')})
+    cards.append({'type':'proposals', 'title':'Propostas', 'icon':'/media/propostas.png', 'subtitle':'Numeração e condições de pagamento', 'url':reverse('configurations:proposals')})
     cards.append({
         "type": "parameter",
         "title": "Parâmetro",

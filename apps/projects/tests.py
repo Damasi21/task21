@@ -144,3 +144,15 @@ class ProjectTests(TestCase):
         self.project.save(update_fields=['responsible'])
         response=self.client.get(reverse('projects:update',args=[self.project.pk]))
         self.assertEqual(response.context['form']['responsible'].value(),other_user.pk)
+
+    def test_participant_customer_search_widget_and_validation_preserve_selected_client(self):
+        response=self.client.get(self.url)
+        self.assertContains(response,'Buscar cliente envolvido')
+        self.assertContains(response,'type="hidden" name="participants-0-customer"')
+        self.assertNotContains(response,'<select name="participants-0-customer"')
+        response=self.client.post(self.url,dict(self.data(),end_date='2026-11-01'))
+        self.assertEqual(response.status_code,200)
+        self.assertContains(response,'value="Construtora"')
+        self.assertContains(response,'value="Aplicadora"')
+        participant=ProjectParticipant.objects.create(project=self.project,customer=self.customer,role='Contratante')
+        self.assertContains(self.client.get(reverse('projects:update',args=[self.project.pk])),'value="Construtora"')

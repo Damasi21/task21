@@ -29,6 +29,7 @@ class ParticipantForm(forms.ModelForm):
     class Meta:
         model = ProjectParticipant
         fields = ['customer','role']
+        widgets = {'customer':forms.HiddenInput()}
 
     def __init__(self, *args, company, **kwargs):
         super().__init__(*args, **kwargs)
@@ -40,6 +41,15 @@ class ParticipantForm(forms.ModelForm):
         self.fields['customer'].label_from_instance = lambda obj: obj.suggested_name or obj.name
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
+
+
+    @property
+    def selected_customer_name(self):
+        value = str(self['customer'].value() or '')
+        if not value.isdecimal():
+            return ''
+        customer = self.fields['customer'].queryset.filter(pk=value).first()
+        return (customer.suggested_name or customer.name) if customer else ''
 
 
 class ScopedParticipants(BaseInlineFormSet):
