@@ -232,3 +232,8 @@ No quadro, responsável, prioridade, início previsto e prazo podem ser alterado
 na própria linha. O botão Salvar aplica os quatro campos juntos, valida o período
 e atualiza a timeline e a aba Tarefas sem navegar. O endpoint aceita somente POST,
 valida empresa/projeto e responsáveis permitidos e preserva os demais dados da tarefa.
+
+Os detalhes do projeto têm controles globais Expandir tudo/Recolher tudo no topo,
+com os ícones fornecidos pela empresa. Setas nos títulos recolhem individualmente
+os blocos e cada etapa. O conteúdo permanece no navegador, preservando edições
+pendentes; links para abas reabrem o bloco de acompanhamento quando necessário.

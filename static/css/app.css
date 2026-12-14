@@ -3179,3 +3179,22 @@ tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f
 .project-board-table input[type="datetime-local"] { min-width:205px; }
 [data-activity-feedback] { display:block; max-width:220px; margin-top:6px; font-size:12px; color:#168357; }
 [data-activity-feedback].activity-save-error { color:#b42318; }
+
+/* Independent project sections and stage collapse controls. */
+.project-collapse > summary { list-style:none; cursor:pointer; }
+.project-collapse > summary::-webkit-details-marker { display:none; }
+.project-collapse-heading { display:flex; align-items:center; gap:14px; justify-content:space-between; min-height:42px; }
+.project-collapse-heading > h2 { margin:0; font-size:19px; color:#102b4d; }
+.project-collapse-heading > .negotiation-task-heading { flex:1; margin:0; }
+.project-collapse-heading:focus-visible { outline:3px solid #d69b28; outline-offset:5px; border-radius:6px; }
+.project-collapse-arrow { display:inline-block; flex:0 0 24px; width:24px; text-align:center; font-size:24px; color:#667b99; transition:transform .15s; }
+.project-collapse[open] > summary .project-collapse-arrow { transform:rotate(90deg); }
+.project-collapse-all img { width:23px; height:23px; object-fit:contain; }
+.project-collapse-body { margin-top:18px; }
+.project-stage-group > summary { margin-bottom:12px; }
+.project-stage-group > summary h3 { margin:0; flex:1; }
+.project-stage-group:not([open]) > summary { margin-bottom:0; }
+.project-metrics-collapse > summary, .project-records-collapse > summary { padding:12px 16px; background:#fff; border:1px solid #dbe6f5; border-radius:12px; }
+.project-metrics-collapse .client-metrics { margin-top:16px; }
+@media(max-width:700px) { .project-collapse-heading > .negotiation-task-heading { flex-wrap:wrap; } .project-stage-group > summary { flex-wrap:wrap; } }
+.project-metrics-collapse { margin-bottom:20px; }
