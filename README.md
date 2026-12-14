@@ -205,3 +205,13 @@ Concorrentes são selecionados do cadastro da mesma empresa e vinculados uma
 o vínculo. Concorrentes inativados no catálogo continuam visíveis nas
 negociações em que já estavam vinculados. As alterações usam POST com CSRF,
 controle de empresa e transação serializada pela negociação.
+
+### Abas de projetos e da visão 360º
+
+Projetos agrupam os registros em Envolvidos, Negociações, Propostas e Tarefas.
+A visão 360º apresenta Negociações, Propostas, Tarefas, Contatos e Histórico;
+na visão por grupo há ainda a aba Empresas. Os dados e indicadores ficam no
+topo, e cada aba apresenta sua quantidade. Os atalhos dos indicadores abrem
+a aba correspondente. A navegação usa botões acessíveis por teclado e hashes
+na URL, preservando links como `#client-proposals` e `#group-members`.
+O histórico mantém o total no contador e mostra os 100 registros mais recentes.

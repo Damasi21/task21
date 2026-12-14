@@ -1,0 +1,1 @@
+<button type="button" role="tab" id="tab-{{ target }}" data-record-tab="{{ target }}" aria-controls="{{ target }}" aria-selected="{% if active %}true{% else %}false{% endif %}" {% if active %}class="is-active"{% else %}tabindex="-1"{% endif %}><i data-lucide="{{ icon }}"></i>{{ label }} <span class="negotiation-tab-count">{{ count }}</span></button>

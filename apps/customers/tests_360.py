@@ -65,3 +65,17 @@ class CustomerOverviewTests(TestCase):
         response = self.client.get(reverse("customers:detail", args=[self.customer.pk]))
         self.assertEqual(response.context["metrics"]["effective_percent"], 0)
         self.assertEqual(response.context["metrics"]["total_amount"], 0)
+
+    def test_contacts_and_history_tab_counts_are_scoped_and_history_keeps_display_limit(self):
+        from django.utils import timezone
+        from apps.contacts.models import Contact
+        from apps.interactions.models import Interaction
+        Contact.objects.create(company=self.company,customer=self.customer,name='Ativo')
+        Contact.objects.create(company=self.company,customer=self.customer,name='Inativo',is_active=False)
+        Contact.objects.create(company=self.other,customer=self.customer,name='Privado')
+        Interaction.objects.bulk_create([Interaction(company=self.company,customer=self.customer,channel='note',occurred_at=timezone.now(),subject=str(index)) for index in range(101)])
+        Interaction.objects.create(company=self.other,customer=self.customer,channel='note',occurred_at=timezone.now(),subject='Privado')
+        response=self.client.get(reverse('customers:detail',args=[self.customer.pk]))
+        self.assertEqual(response.context['metrics']['contact_count'],1)
+        self.assertEqual(response.context['metrics']['interaction_count'],101)
+        self.assertEqual(len(response.context['interactions']),100)
