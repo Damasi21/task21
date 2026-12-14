@@ -133,3 +133,16 @@ class ProjectRole(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class Competitor(TenantModel):
+    name = models.CharField('Nome do concorrente',max_length=180)
+
+    class Meta:
+        ordering = ['name','pk']
+        constraints = [models.UniqueConstraint(fields=['company','name'],condition=models.Q(is_active=True),name='unique_active_competitor')]
+        verbose_name = 'concorrente'
+        verbose_name_plural = 'concorrentes'
+
+    def __str__(self):
+        return self.name

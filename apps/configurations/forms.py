@@ -80,3 +80,7 @@ class PaymentConditionForm(forms.Form):
 
 class ProjectRoleForm(forms.Form):
     name = forms.CharField(label='Papel do envolvido',max_length=120,widget=forms.TextInput(attrs={'class':'form-control','placeholder':'Ex.: Contratante, Executora, Especificadora'}))
+
+
+class CompetitorForm(forms.Form):
+    name = forms.CharField(label='Nome do concorrente',max_length=180,widget=forms.TextInput(attrs={'class':'form-control','placeholder':'Nome da empresa concorrente'}))

@@ -12,8 +12,8 @@ from apps.companies.utils import get_selected_company, require_selected_company
 from apps.integrations.models import IntegrationConnection, OmieImportJob
 from apps.integrations.omie import advance_job, job_payload
 
-from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, ProposalSequenceForm, PaymentConditionForm, ProjectRoleForm
-from .models import ProjectRole, ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
+from .forms import OmieConfigurationForm, KanbanColumnForm, CompanyLogoForm, ProposalSequenceForm, PaymentConditionForm, ProjectRoleForm, CompetitorForm
+from .models import Competitor, ProjectRole, ProposalSettings, PaymentCondition, CustomerGroup, CustomerSegment, CustomerStatus, CustomerTag, Salesperson, KanbanColumn
 
 
 @require_selected_company
@@ -68,6 +68,7 @@ def home(request):
         "subtitle": "Colunas e pontuação das etapas",
         "url": reverse("configurations:kanban"),
     })
+    cards.append({'type':'negotiations','title':'Negociações','lucide_icon':'handshake','subtitle':'Cadastro de concorrentes','url':reverse('configurations:negotiations')})
     cards.append({'type':'projects','title':'Projetos','icon':'/media/projetos.png','subtitle':'Papéis dos envolvidos','url':reverse('configurations:projects')})
     cards.append({'type':'proposals', 'title':'Propostas', 'icon':'/media/propostas.png', 'subtitle':'Numeração e condições de pagamento', 'url':reverse('configurations:proposals')})
     cards.append({
@@ -410,3 +411,48 @@ def project_roles(request):
                         messages.success(request,'Salvo com sucesso')
                         return redirect('configurations:project_roles')
     return render(request,'configurations/project_roles.html',{'form':form,'roles':ProjectRole.objects.filter(company=company,is_active=True),'edit_form':edit_form,'edit_id':edit_id})
+
+
+@require_selected_company
+def negotiation_settings(request):
+    return render(request,'configurations/negotiations.html')
+
+
+@require_selected_company
+def competitors(request):
+    company=get_selected_company(request)
+    form=CompetitorForm()
+    edit_form=None
+    edit_id=None
+    if request.method == 'POST':
+        with transaction.atomic():
+            from apps.companies.models import Company
+            Company.objects.filter(pk=company.pk).update(is_active=F('is_active'))
+            action=request.POST.get('action')
+            item=None
+            if action in ['update','delete']:
+                item=get_object_or_404(Competitor,company=company,is_active=True,pk=request.POST.get('item_id') if str(request.POST.get('item_id','')).isdecimal() else 0)
+            if action == 'delete':
+                item.is_active=False
+                item.save(update_fields=['is_active','updated_at'])
+                messages.success(request,'Concorrente excluído com sucesso.')
+                return redirect('configurations:competitors')
+            if action in ['add','update']:
+                bound=CompetitorForm(request.POST)
+                if item:
+                    edit_form,edit_id=bound,item.pk
+                else:
+                    form=bound
+                if bound.is_valid():
+                    matches=Competitor.objects.filter(company=company,is_active=True,name__iexact=bound.cleaned_data['name'])
+                    if item:
+                        matches=matches.exclude(pk=item.pk)
+                    if matches.exists():
+                        bound.add_error('name','Este concorrente já está cadastrado.')
+                    else:
+                        item=item or Competitor(company=company)
+                        item.name=bound.cleaned_data['name']
+                        item.save()
+                        messages.success(request,'Salvo com sucesso')
+                        return redirect('configurations:competitors')
+    return render(request,'configurations/competitors.html',{'form':form,'competitors':Competitor.objects.filter(company=company,is_active=True),'edit_form':edit_form,'edit_id':edit_id})
