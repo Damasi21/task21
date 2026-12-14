@@ -61,7 +61,8 @@ class TaskForm(RegistrationTextMixin, forms.ModelForm):
             local = timezone.localtime(self.instance.due_at)
             self.initial.update(task_date=local.date(), task_time=local.time().replace(second=0, microsecond=0))
         if not self.instance.pk:
-            self.fields["assigned_to"].initial = user.pk
+            if not self.initial.get("assigned_to") and not self.instance.assigned_to_id:
+                self.initial["assigned_to"] = user.pk
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-control"
         for name in ("urgent", "task_type", "outcome"):

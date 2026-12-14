@@ -16,7 +16,8 @@ class ProjectForm(forms.ModelForm):
     def __init__(self, *args, company, user, **kwargs):
         super().__init__(*args, **kwargs)
         if not self.instance.pk and not self.instance.responsible_id:
-            self.initial.setdefault('responsible', user.pk)
+            if not self.initial.get('responsible'):
+                self.initial['responsible'] = user.pk
         self.fields['responsible'].queryset = get_user_model().objects.filter(is_active=True).filter(Q(company_memberships__company=company,company_memberships__is_active=True) | Q(pk=user.pk) | Q(pk=self.instance.responsible_id)).distinct()
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
