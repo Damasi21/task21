@@ -237,3 +237,7 @@ Os detalhes do projeto têm controles globais Expandir tudo/Recolher tudo no top
 com os ícones fornecidos pela empresa. Setas nos títulos recolhem individualmente
 os blocos e cada etapa. O conteúdo permanece no navegador, preservando edições
 pendentes; links para abas reabrem o bloco de acompanhamento quando necessário.
+
+O mesmo controle global e as setas individuais estão disponíveis na negociação
+e nas visões 360 por cliente e por grupo. Cada indicador e cada painel de aba
+pode ser recolhido; os atalhos dos indicadores reabrem o conteúdo de destino.

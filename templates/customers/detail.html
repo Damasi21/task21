@@ -2,18 +2,18 @@
 {% load static %}
 {% block title %}Visão 360º · {{ customer.suggested_name|default:customer.name }} | Task21{% endblock %}
 {% block content %}
-<section class="module-page customer-360">
-  <div class="module-header"><div><span class="module-eyebrow">Relacionamento com o cliente</span><h1>Visão 360º</h1><p>Todos os registros ativos deste cliente · período completo</p></div><a class="secondary-action" href="{% url 'customers:overview_list' %}"><i data-lucide="arrow-left"></i>Selecionar outro cliente</a></div>
+<section class="module-page customer-360" data-collapse-page>
+  <div class="module-header"><div><span class="module-eyebrow">Relacionamento com o cliente</span><h1>Visão 360º</h1><p>Todos os registros ativos deste cliente · período completo</p></div><div class="module-actions">{% include 'common/collapse_controls.html' %}<a class="secondary-action" href="{% url 'customers:overview_list' %}"><i data-lucide="arrow-left"></i>Selecionar outro cliente</a></div></div>
   {% include "customers/overview_tabs.html" %}
-  <article class="client-overview-card">
+<details class="project-collapse overview-identity-collapse" open><summary class="project-collapse-heading"><h2>Dados do cliente</h2>{% include 'projects/collapse_icons.html' %}</summary><div class="project-collapse-body">  <article class="client-overview-card">
     <div class="client-identity">{% if customer.image %}<img class="client-avatar" src="{{ customer.image.url }}" alt="{{ customer.name }}">{% else %}<div class="client-avatar client-avatar-placeholder"><i data-lucide="building-2"></i></div>{% endif %}<div><span class="overview-label">Dados do cliente</span><h2>{{ customer.suggested_name|default:customer.name }}</h2><p>{{ customer.name }}</p><span class="status-pill">{{ customer.status }}</span></div></div>
     <div class="client-facts"><div><span class="overview-label">CNPJ / CPF</span><strong>{{ customer.tax_id|default:'Não informado' }}</strong></div><div><span class="overview-label">E-mail</span><strong>{{ customer.email|default:'Não informado' }}</strong></div><div><span class="overview-label">Telefone</span><strong>{{ customer.phone|default:'Não informado' }}</strong></div><div><span class="overview-label">Vendedor</span><strong>{{ customer.salesperson|default:'Não informado' }}</strong></div><div><span class="overview-label">Segmento</span><strong>{{ customer.segment|default:'Não informado' }}</strong></div><div><span class="overview-label">Localização</span><strong>{{ customer.city|default:'—' }}{% if customer.state %} / {{ customer.state }}{% endif %}</strong></div></div>
     <div class="client-overview-actions"><a class="primary-action" href="{% url 'customers:update' customer.pk %}"><i data-lucide="square-pen"></i>Abrir cadastro do cliente</a><div class="client-socials">{% if customer.website %}<a href="{{ customer.website }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir site em nova aba" title="Site"><img src="{% get_media_prefix %}website.png" alt="" width="26" height="26"></a>{% endif %}{% if customer.linkedin %}<a href="{{ customer.linkedin }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir LinkedIn em nova aba" title="LinkedIn"><img src="{% get_media_prefix %}linkedin.png" alt="" width="26" height="26"></a>{% endif %}{% if customer.instagram %}<a href="{{ customer.instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Abrir Instagram em nova aba" title="Instagram"><img src="{% get_media_prefix %}instagram.png" alt="" width="26" height="26"></a>{% endif %}{% if customer.whatsapp %}<a href="{% url 'whatsapp:chat_customer' customer.pk %}" aria-label="WhatsApp do cliente" title="WhatsApp"><img src="{% get_media_prefix %}whatsapp.png" alt="" width="26" height="26"></a>{% endif %}</div></div>
-  </article>
+  </article></div></details>
   {% if customer.group and customer.group.is_active and customer.group.company_id == customer.company_id %}<p class="overview-membership"><i data-lucide="network"></i>Grupo atual: <a href="{% url 'customers:group_detail' customer.group_id %}">{{ customer.group.name }}</a> · <a href="{% url 'customers:group_detail' customer.group_id %}">Ver visão 360º do grupo</a></p>{% endif %}
   {% include "customers/overview_metrics.html" %}
   {% include "customers/overview_activity.html" %}
 </section>
 {% endblock %}
 
-{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script><script src="{% static 'js/project-collapse.js' %}?v=2"></script>{% endblock %}

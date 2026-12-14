@@ -3198,3 +3198,16 @@ tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f
 .project-metrics-collapse .client-metrics { margin-top:16px; }
 @media(max-width:700px) { .project-collapse-heading > .negotiation-task-heading { flex-wrap:wrap; } .project-stage-group > summary { flex-wrap:wrap; } }
 .project-metrics-collapse { margin-bottom:20px; }
+/* Shared collapse layout for negotiation and customer/group overviews. */
+[data-collapse-page] .overview-identity-collapse > summary { padding:16px 20px; background:#fff; border:1px solid #dbe6f5; border-radius:12px; }
+[data-collapse-page] .overview-identity-collapse { margin-bottom:20px; }
+[data-collapse-page] .overview-identity-collapse .client-overview-card { margin-bottom:0; }
+[data-collapse-page] .client-metric > summary { align-items:flex-start; }
+[data-collapse-page] .client-metric > summary .overview-metric-heading { min-width:0; flex:1; }
+[data-collapse-page] .client-metric:not([open]) { align-self:start; }
+[data-collapse-page] .client-panel > details > summary { padding:20px 23px; background:linear-gradient(110deg,#fff9ef,#f6f9fd); border-bottom:1px solid #e7edf5; }
+[data-collapse-page] .client-panel > details > summary h2 { display:flex; align-items:center; gap:11px; font-size:19px; font-weight:800; color:#142d4d; }
+[data-collapse-page] .client-panel > details > summary h2 svg { width:24px; height:24px; flex-shrink:0; color:#ca8e1c; }
+[data-collapse-page] .client-panel > details > .project-collapse-body { margin-top:0; }
+.project-collapse-heading > .form-section-title { flex:1; margin-bottom:0; }
+[data-collapse-page] .module-header .module-actions { flex-wrap:wrap; }

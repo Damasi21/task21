@@ -1,18 +1,18 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}Visão 360º · {{ group.name }} | Task21{% endblock %}
 {% block content %}
-<section class="module-page customer-360">
-  <div class="module-header"><div><span class="module-eyebrow">Relacionamento com o grupo</span><h1>Visão 360º do grupo</h1><p>Empresas atualmente vinculadas · registros ativos · período completo</p></div><a class="secondary-action" href="{% url 'customers:overview_groups' %}"><i data-lucide="arrow-left"></i>Selecionar outro grupo</a></div>
+<section class="module-page customer-360" data-collapse-page>
+  <div class="module-header"><div><span class="module-eyebrow">Relacionamento com o grupo</span><h1>Visão 360º do grupo</h1><p>Empresas atualmente vinculadas · registros ativos · período completo</p></div><div class="module-actions">{% include 'common/collapse_controls.html' %}<a class="secondary-action" href="{% url 'customers:overview_groups' %}"><i data-lucide="arrow-left"></i>Selecionar outro grupo</a></div></div>
   {% include "customers/overview_tabs.html" %}
-  <article class="client-overview-card group-overview-card">
+<details class="project-collapse overview-identity-collapse" open><summary class="project-collapse-heading"><h2>Dados do grupo</h2>{% include 'projects/collapse_icons.html' %}</summary><div class="project-collapse-body">  <article class="client-overview-card group-overview-card">
     <div class="client-identity"><div class="client-avatar client-avatar-placeholder"><i data-lucide="network"></i></div><div><span class="overview-label">Grupo de empresas</span><h2>{{ group.name }}</h2><p>Relacionamento consolidado</p></div></div>
     <div class="client-facts"><div><span class="overview-label">Empresas vinculadas</span><strong>{{ metrics.customer_count }}</strong></div><div><span class="overview-label">Negociações</span><strong>{{ metrics.negotiation_count }}</strong></div><div><span class="overview-label">Tarefas atrasadas</span><strong>{{ metrics.overdue }}</strong></div></div>
     <div class="client-overview-actions"><a class="secondary-action" href="#group-members"><i data-lucide="building-2"></i>Ver empresas</a></div>
-  </article>
+  </article></div></details>
   <p class="overview-membership">O histórico pertence a cada cliente. Ao mudar de grupo, seus registros passam a compor a visão do novo grupo.</p>
   {% include "customers/overview_metrics.html" %}
   {% include "customers/overview_activity.html" %}
 </section>
 {% endblock %}
 
-{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script><script src="{% static 'js/project-collapse.js' %}?v=2"></script>{% endblock %}
