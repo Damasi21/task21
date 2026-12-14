@@ -3098,3 +3098,19 @@ tr[data-proposal-url]:hover, tr[data-proposal-url]:focus-visible { background:#f
 .overview-metric-heading h2 { margin:0; color:#142d4d; font-size:16px; line-height:1.4; font-weight:800; }
 .metric-symbol.amber { background:#fff4de; color:#bc851f; }
 @media (max-width:600px) { .negotiation-detail-page .form-section-title h2 { font-size:18px; } .customer-360 .client-panel > header h2 { font-size:17px; } }
+
+.sidebar .sidebar-organized { display:flex; flex-direction:column; min-height:calc(100dvh - 180px); }
+.sidebar .nav-group { min-width:0; }
+.sidebar .nav-group-toggle { cursor:pointer; list-style:none; font-weight:600; }
+.sidebar .nav-group-toggle::-webkit-details-marker { display:none; }
+.sidebar .nav-group-toggle::marker { content:''; }
+.sidebar .nav-group-toggle .nav-chevron { width:15px; height:15px; margin-left:auto; transition:transform .2s ease; }
+.sidebar .nav-group[open] .nav-chevron { transform:rotate(180deg); }
+.sidebar .nav-submenu { display:flex; flex-direction:column; gap:3px; margin:7px 0 10px 20px; padding-left:10px; border-left:1px solid #ffffff25; }
+.sidebar .nav-submenu .nav-link { font-size:13px; }
+.sidebar .nav-coming-soon { opacity:.55; cursor:default; }
+.sidebar .nav-coming-soon:hover { background:transparent; }
+.sidebar .nav-coming-soon small { margin-left:auto; font-size:10px; white-space:nowrap; }
+.sidebar-footer-nav { display:flex; flex-direction:column; gap:4px; margin-top:auto; padding-top:18px; }
+.sidebar .nav-group-toggle:focus-visible { outline:2px solid #e6b24d; outline-offset:2px; }
+@media (max-width:1100px) { .sidebar .sidebar-organized { min-height:0; } .home-focus .sidebar .sidebar-organized { min-height:calc(100dvh - 200px); } }
