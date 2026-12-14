@@ -14,8 +14,8 @@ from django.core.paginator import Paginator
 from django.db import transaction, IntegrityError
 from apps.tasks.models import Task
 from apps.proposals.models import Proposal
-from .forms import NegotiationForm, NegotiationTaskForm
-from .models import Opportunity
+from .forms import NegotiationForm, NegotiationTaskForm, CompetitorLinkForm, CompetitorNotesForm
+from .models import Opportunity, NegotiationCompetitor
 
 
 def negotiations(company):
@@ -73,12 +73,59 @@ def customer_search(request):
 
 
 @require_selected_company
-def negotiation_detail(request, pk):
+def negotiation_detail(request, pk, competitor_form=None, notes_form=None, editing_competitor=None):
     company = get_selected_company(request)
     item = get_object_or_404(negotiations(company), pk=pk)
-    proposal = Proposal.objects.filter(company=company, opportunity=item, customer=item.customer).first()
+    proposal = Proposal.objects.filter(company=company, opportunity=item, customer=item.customer, is_active=True).first()
     available = Proposal.objects.filter(company=company, customer=item.customer, opportunity__isnull=True, is_active=True).filter(Q(project__isnull=True)|Q(project_id=item.project_id))
-    return render(request, "opportunities/detail.html", {"negotiation": item, "proposal": proposal, "available_proposals": available})
+    competitor_links=NegotiationCompetitor.objects.filter(company=company,opportunity=item,is_active=True,competitor__company=company).select_related('competitor')
+    selected_tab = request.GET.get('tab','tasks')
+    if competitor_form is not None or notes_form is not None:
+        selected_tab='competitors'
+    if selected_tab not in ['tasks','proposals','competitors']:
+        selected_tab='tasks'
+    return render(request, "opportunities/detail.html", {"negotiation":item,"proposal":proposal,"available_proposals":available,
+        'competitor_links':competitor_links,'competitor_form':competitor_form if competitor_form is not None else CompetitorLinkForm(company=company),
+        'notes_form':notes_form,'editing_competitor':editing_competitor,'selected_tab':selected_tab,
+        'tab_counts':{'tasks':len(item.negotiation_tasks),'proposals':1 if proposal else 0,'competitors':competitor_links.count()}})
+
+
+@require_selected_company
+@require_POST
+def manage_competitor(request,pk):
+    company=get_selected_company(request)
+    with transaction.atomic():
+        item=get_object_or_404(Opportunity.objects.select_for_update(),pk=pk,company=company,is_active=True,customer__company=company)
+        action=request.POST.get('action')
+        if action=='add':
+            form=CompetitorLinkForm(request.POST,company=company)
+            if form.is_valid():
+                competitor=form.cleaned_data['competitor']
+                link=NegotiationCompetitor.objects.filter(opportunity=item,competitor=competitor).first()
+                if link and link.is_active:
+                    form.add_error('competitor','Este concorrente já está vinculado à negociação.')
+                else:
+                    link=link or NegotiationCompetitor(company=company,opportunity=item,competitor=competitor)
+                    link.is_active=True
+                    link.notes=form.cleaned_data['notes']
+                    link.save()
+                    messages.success(request,'Concorrente vinculado com sucesso')
+                    return redirect(reverse('opportunities:detail',args=[pk])+'?tab=competitors')
+            return negotiation_detail(request,pk,competitor_form=form)
+        if action in ['update','remove']:
+            link=get_object_or_404(NegotiationCompetitor,pk=request.POST.get('link_id') if str(request.POST.get('link_id','')).isdecimal() else 0,opportunity=item,company=company,is_active=True,competitor__company=company)
+            if action=='remove':
+                link.is_active=False
+                link.save(update_fields=['is_active','updated_at'])
+            else:
+                form=CompetitorNotesForm(request.POST)
+                if not form.is_valid():
+                    return negotiation_detail(request,pk,notes_form=form,editing_competitor=link.pk)
+                link.notes=form.cleaned_data['notes']
+                link.save(update_fields=['notes','updated_at'])
+            messages.success(request,'Salvo com sucesso')
+            return redirect(reverse('opportunities:detail',args=[pk])+'?tab=competitors')
+    return redirect(reverse('opportunities:detail',args=[pk])+'?tab=competitors')
 
 
 @require_selected_company
@@ -108,7 +155,7 @@ def link_proposal(request, pk):
     proposal_id = request.POST.get("proposal", "")
     if not proposal_id.isdecimal():
         messages.warning(request, "Selecione uma proposta do cliente.")
-        return redirect("opportunities:detail", pk=pk)
+        return redirect(reverse('opportunities:detail',args=[pk])+'?tab=proposals')
     proposal = get_object_or_404(Proposal, pk=proposal_id, company=company, customer=item.customer, opportunity__isnull=True, is_active=True)
     try:
         with transaction.atomic():
@@ -121,7 +168,7 @@ def link_proposal(request, pk):
                 messages.warning(request, "A proposta já foi vinculada a outra negociação ou pertence a outro projeto.")
     except IntegrityError:
         messages.warning(request, "Esta negociação já possui uma proposta vinculada.")
-    return redirect("opportunities:detail", pk=pk)
+    return redirect(reverse('opportunities:detail',args=[pk])+'?tab=proposals')
 
 
 @require_selected_company

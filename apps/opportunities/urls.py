@@ -9,6 +9,7 @@ urlpatterns = [
     path("oportunidades/nova/", views.negotiation_form, name="create"),
     path("oportunidades/clientes/buscar/", views.customer_search, name="customer_search"),
     path("oportunidades/<int:pk>/", views.negotiation_detail, name="detail"),
+    path("oportunidades/<int:pk>/concorrentes/", views.manage_competitor, name="manage_competitor"),
     path("oportunidades/<int:pk>/editar/", views.negotiation_form, name="update"),
     path("oportunidades/<int:pk>/proposta/vincular/", views.link_proposal, name="link_proposal"),
     path("oportunidades/<int:pk>/tarefas/nova/", views.task_form, name="task_create"),

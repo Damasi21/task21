@@ -63,3 +63,20 @@ class Opportunity(TenantModel):
     @property
     def number(self):
         return f"{self.pk:06d}" if self.pk else "Gerado ao salvar"
+
+
+class NegotiationCompetitor(TenantModel):
+    opportunity = models.ForeignKey(Opportunity,on_delete=models.CASCADE,related_name='competitor_links')
+    competitor = models.ForeignKey('configurations.Competitor',on_delete=models.PROTECT,related_name='negotiation_links')
+    notes = models.TextField('Observações',blank=True)
+
+    class Meta:
+        ordering = ['competitor__name','pk']
+        constraints = [models.UniqueConstraint(fields=['opportunity','competitor'],name='unique_negotiation_competitor')]
+
+    def clean(self):
+        super().clean()
+        if self.opportunity_id and self.opportunity.company_id != self.company_id:
+            raise ValidationError({'opportunity':'Negociação de outra empresa.'})
+        if self.competitor_id and self.competitor.company_id != self.company_id:
+            raise ValidationError({'competitor':'Concorrente de outra empresa.'})

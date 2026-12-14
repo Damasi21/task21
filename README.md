@@ -194,3 +194,14 @@ compatível. Assim, mudar o projeto da negociação move a exibição dos regist
 ligados, sem duplicar registros ou totais. O painel mostra os envolvidos,
 negociações, propostas e tarefas, com atalhos para criar registros no contexto.
 Consultas e formulários restringem todas as associações à empresa selecionada.
+
+### Abas da negociação e concorrentes
+
+Os detalhes da negociação mantêm o cliente no topo e apresentam abas Tarefas,
+Propostas e Concorrentes, com contagens de registros ativos vinculados. A aba
+padrão é Tarefas; `?tab=proposals` e `?tab=competitors` abrem as demais.
+Concorrentes são selecionados do cadastro da mesma empresa e vinculados uma
+única vez por negociação, com observações próprias. A remoção inativa somente
+o vínculo. Concorrentes inativados no catálogo continuam visíveis nas
+negociações em que já estavam vinculados. As alterações usam POST com CSRF,
+controle de empresa e transação serializada pela negociação.

@@ -59,3 +59,18 @@ class NegotiationTaskForm(TaskForm):
         # These associations come from the negotiation, never from posted IDs.
         self.fields["customer"].disabled = True
         self.fields["opportunity"].disabled = True
+
+
+class CompetitorLinkForm(forms.Form):
+    competitor = forms.ModelChoiceField(queryset=None,label='Concorrente',widget=forms.Select(attrs={'class':'form-control'}))
+    notes = forms.CharField(label='Observações',required=False,max_length=5000,widget=forms.Textarea(attrs={'class':'form-control','rows':3}))
+
+    def __init__(self,*args,company,**kwargs):
+        from apps.configurations.models import Competitor
+        super().__init__(*args,**kwargs)
+        self.fields['competitor'].queryset=Competitor.objects.filter(company=company,is_active=True)
+        self.fields['competitor'].empty_label='Selecione o concorrente'
+
+
+class CompetitorNotesForm(forms.Form):
+    notes = forms.CharField(label='Observações',required=False,max_length=5000,widget=forms.Textarea(attrs={'class':'form-control','rows':3}))

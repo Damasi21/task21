@@ -3120,3 +3120,15 @@ tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f
 .project-detail-page .form-card { margin-bottom:20px; }
 
 .sidebar .nav-link .sidebar-menu-icon { width:22px; height:22px; object-fit:contain; flex-shrink:0; }
+
+.negotiation-tabs { margin-top:22px; max-width:100%; flex-wrap:wrap; }
+.negotiation-tabs [role="tab"] { display:inline-flex; align-items:center; gap:9px; }
+.negotiation-tabs [role="tab"] svg { width:20px; height:20px; }
+.negotiation-tab-count { display:inline-flex; align-items:center; justify-content:center; min-width:25px; padding:2px 7px; border-radius:20px; background:#e2e9f3; color:#314c70; font-size:12px; }
+.negotiation-tabs .is-active .negotiation-tab-count { background:#fff0d4; color:#976410; }
+.negotiation-tab-panels { min-width:0; }
+.negotiation-competitor-create { padding:18px 0 24px; border-bottom:1px solid #e7edf5; }
+.negotiation-competitor-list { display:grid; gap:18px; margin-top:22px; }
+.negotiation-competitor-card { padding:20px; border:1px solid #e7edf5; border-radius:12px; background:#fafcfe; }
+.negotiation-competitor-card h3 { font-size:18px; font-weight:700; color:#142d4d; margin-bottom:16px; }
+.negotiation-competitor-card h3 small { font-size:12px; color:#8291a6; }

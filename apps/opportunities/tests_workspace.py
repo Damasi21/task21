@@ -32,11 +32,11 @@ class NegotiationWorkspaceTests(TestCase):
         self.assertContains(self.client.get(self.detail), f"Nº {number}")
         self.assertContains(self.client.get(reverse("opportunities:list"), {"q": number}), "Renomeada")
 
-    def test_one_proposal_link_and_grid_layout(self):
+    def test_one_proposal_link_and_tab_layout(self):
         first = Proposal.objects.create(company=self.company, customer=self.customer, code="P1", title="Proposta Única")
         second = Proposal.objects.create(company=self.company, customer=self.customer, code="P2", title="Outra Proposta")
         link = reverse("opportunities:link_proposal", args=[self.item.pk])
-        self.assertRedirects(self.client.post(link, {"proposal": first.pk}), self.detail)
+        self.assertRedirects(self.client.post(link, {"proposal": first.pk}), self.detail + "?tab=proposals")
         first.refresh_from_db()
         self.assertEqual(first.opportunity_id, self.item.pk)
         self.client.post(link, {"proposal": second.pk})
@@ -46,7 +46,7 @@ class NegotiationWorkspaceTests(TestCase):
         self.assertContains(response, "Proposta Única")
         self.assertNotContains(response, "Outra Proposta")
         self.assertContains(response, "negotiation-client-top")
-        self.assertContains(response, "negotiation-workspace")
+        self.assertContains(response, "negotiation-tab-panels")
         self.assertContains(response, "Nova tarefa")
         with self.assertRaises(IntegrityError), transaction.atomic():
             Proposal.objects.create(company=self.company, customer=self.customer, opportunity=self.item, code="P3", title="Duplicada")
