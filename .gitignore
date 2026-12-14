@@ -74,3 +74,6 @@ htmlcov/
 /deploy/.env
 
 /private-import/
+
+!/media/cadastro.png
+!/media/negociacao.png

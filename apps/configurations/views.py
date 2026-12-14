@@ -66,7 +66,7 @@ def _settings_cards(company):
         "subtitle": "Colunas e pontuação das etapas",
         "url": reverse("configurations:kanban"),
     })
-    cards.append({'type':'negotiations','title':'Negociações','lucide_icon':'handshake','subtitle':'Cadastro de concorrentes','url':reverse('configurations:negotiations')})
+    cards.append({'type':'negotiations','title':'Negociações','icon':'/media/negociacao.png','subtitle':'Cadastro de concorrentes','url':reverse('configurations:negotiations')})
     cards.append({'type':'projects','title':'Projetos','icon':'/media/projetos.png','subtitle':'Papéis dos envolvidos','url':reverse('configurations:projects')})
     cards.append({'type':'proposals', 'title':'Propostas', 'icon':'/media/propostas.png', 'subtitle':'Numeração e condições de pagamento', 'url':reverse('configurations:proposals')})
     cards.append({
@@ -83,7 +83,7 @@ def _settings_cards(company):
 def home(request):
     moved = {'status','tag','segment','salesperson'}
     cards = [card for card in _settings_cards(get_selected_company(request)) if card['type'] not in moved]
-    cards.insert(1, {'type':'registrations','title':'Cadastros','lucide_icon':'notebook-tabs','subtitle':'Status, tags, segmento e vendedor','url':reverse('configurations:registrations')})
+    cards.insert(1, {'type':'registrations','title':'Cadastros','icon':'/media/cadastro.png','subtitle':'Status, tags, segmento e vendedor','url':reverse('configurations:registrations')})
     return render(request, 'configurations/home.html', {'cards':cards})
 
 
