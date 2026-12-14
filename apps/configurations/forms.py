@@ -76,3 +76,7 @@ class ProposalSequenceForm(forms.Form):
 
 class PaymentConditionForm(forms.Form):
     name = forms.CharField(label='Condição de pagamento', max_length=180, widget=forms.TextInput(attrs={'class':'form-control', 'placeholder':'Ex.: À vista ou 30/60 dias'}))
+
+
+class ProjectRoleForm(forms.Form):
+    name = forms.CharField(label='Papel do envolvido',max_length=120,widget=forms.TextInput(attrs={'class':'form-control','placeholder':'Ex.: Contratante, Executora, Especificadora'}))

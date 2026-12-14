@@ -122,3 +122,14 @@ class PaymentCondition(TenantModel):
 
     def __str__(self):
         return self.name
+
+
+class ProjectRole(TenantModel):
+    name = models.CharField(max_length=120)
+
+    class Meta:
+        ordering = ['name','pk']
+        constraints = [models.UniqueConstraint(fields=['company','name'],condition=models.Q(is_active=True),name='unique_active_project_role')]
+
+    def __str__(self):
+        return self.name

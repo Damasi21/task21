@@ -5,6 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from apps.companies.models import Company
 from apps.customers.models import Customer
+from apps.configurations.models import ProjectRole
 from apps.opportunities.models import Opportunity
 from apps.proposals.models import Proposal
 from apps.proposals.forms import ProposalForm
@@ -27,6 +28,8 @@ class ProjectTests(TestCase):
         self.foreign_customer=Customer.objects.create(company=self.other,name='Privado')
         self.project=Project.objects.create(company=self.company,name='Obra Aurora')
         self.foreign=Project.objects.create(company=self.other,name='Projeto privado')
+        for name in ['Contratante','Executora','Depois']:
+            ProjectRole.objects.create(company=self.company,name=name)
         self.url=reverse('projects:create')
 
     def data(self):

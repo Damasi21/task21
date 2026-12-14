@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from django.forms import BaseInlineFormSet, inlineformset_factory
 from apps.customers.models import Customer
+from apps.configurations.models import ProjectRole
 from .models import Project, ProjectParticipant
 
 
@@ -20,12 +21,18 @@ class ProjectForm(forms.ModelForm):
 
 
 class ParticipantForm(forms.ModelForm):
+    role = forms.ChoiceField(label='Papel no projeto', required=False)
+
     class Meta:
         model = ProjectParticipant
         fields = ['customer','role']
 
     def __init__(self, *args, company, **kwargs):
         super().__init__(*args, **kwargs)
+        choices = [(role.name,role.name) for role in ProjectRole.objects.filter(company=company,is_active=True)]
+        if self.instance.role and self.instance.role not in dict(choices):
+            choices.append((self.instance.role,self.instance.role))
+        self.fields['role'].choices = [('', 'Selecione o papel')] + choices
         self.fields['customer'].queryset = Customer.objects.filter(company=company).filter(Q(is_active=True) | Q(pk=self.instance.customer_id))
         self.fields['customer'].label_from_instance = lambda obj: obj.suggested_name or obj.name
         for field in self.fields.values():
