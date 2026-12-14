@@ -3118,3 +3118,5 @@ tr[data-proposal-url]:hover, tr[data-proposal-url]:focus-visible { background:#f
 tr[data-project-url] { cursor:pointer; }
 tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f6ff; }
 .project-detail-page .form-card { margin-bottom:20px; }
+
+.sidebar .nav-link .sidebar-menu-icon { width:22px; height:22px; object-fit:contain; flex-shrink:0; }
