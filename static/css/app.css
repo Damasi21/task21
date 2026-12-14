@@ -3136,3 +3136,10 @@ tr[data-project-url]:hover, tr[data-project-url]:focus-visible { background:#f0f
 .record-tabs-nav { max-width:100%; flex-wrap:wrap; }
 .record-tab-panels > .client-panel { width:100%; min-width:0; margin:0; scroll-margin-top:20px; }
 .record-tab-panels > .client-panel[hidden] { display:none; }
+
+.settings-item.role-settings-row { display:flex; align-items:flex-end; gap:10px; }
+.role-settings-edit { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; flex:1; min-width:0; margin:0; }
+.role-settings-edit .field-group { min-width:0; margin:0; }
+.role-settings-delete { margin:0; flex-shrink:0; }
+.role-settings-row .secondary-action { height:42px; min-width:84px; padding:0 14px; align-items:center; justify-content:center; flex-shrink:0; }
+@media (max-width:600px) { .settings-item.role-settings-row { flex-wrap:wrap; } .role-settings-edit { flex-basis:100%; } .role-settings-delete { margin-left:auto; } }
