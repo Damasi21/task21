@@ -22,10 +22,11 @@
 
       <nav class="sidebar-nav sidebar-organized" aria-label="Menu principal">
         <a class="nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:home' %}"><i data-lucide="home"></i><span>Início</span></a>
-        <details class="nav-group" {% if request.resolver_match.app_name == 'opportunities' or request.resolver_match.app_name == 'projects' %}open{% endif %}>
-          <summary class="nav-link nav-group-toggle {% if request.resolver_match.app_name == 'opportunities' or request.resolver_match.app_name == 'projects' %}active{% endif %}"><i data-lucide="handshake"></i><span>Negociações</span><i class="nav-chevron" data-lucide="chevron-down"></i></summary>
+        <details class="nav-group" {% if request.resolver_match.app_name == 'opportunities' or request.resolver_match.app_name == 'projects' or request.resolver_match.app_name == 'tasks' %}open{% endif %}>
+          <summary class="nav-link nav-group-toggle {% if request.resolver_match.app_name == 'opportunities' or request.resolver_match.app_name == 'projects' or request.resolver_match.app_name == 'tasks' %}active{% endif %}"><i data-lucide="handshake"></i><span>Negociações</span><i class="nav-chevron" data-lucide="chevron-down"></i></summary>
           <div class="nav-submenu">
             <a class="nav-link {% if request.resolver_match.app_name == 'opportunities' and request.resolver_match.url_name != 'kanban' %}active{% endif %}" href="{% url 'opportunities:list' %}"><i data-lucide="list"></i><span>Negociações</span></a>
+            <a class="nav-link {% if request.resolver_match.app_name == 'tasks' %}active{% endif %}" href="{% url 'tasks:list' %}"><i data-lucide="clipboard-check"></i><span>Tarefas</span></a>
             <a class="nav-link {% if request.resolver_match.url_name == 'kanban' %}active{% endif %}" href="{% url 'opportunities:kanban' %}"><i data-lucide="columns-3"></i><span>Kanban</span></a>
             <a class="nav-link {% if request.resolver_match.app_name == 'projects' %}active{% endif %}" href="{% url 'projects:list' %}"><i data-lucide="folder-kanban"></i><span>Projetos</span></a>
           </div>
