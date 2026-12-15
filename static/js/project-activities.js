@@ -16,7 +16,7 @@ document.addEventListener('submit', async (event) => {
     if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('Sua sessão pode ter expirado. Atualize a página para continuar.');
     const result = await response.json();
     if (!response.ok) throw new Error(result.errors ? Object.values(result.errors).flat().join(' ') : 'Não foi possível salvar.');
-    row.querySelector('[data-activity-timeline]').innerHTML = result.timeline;
+    row.nextElementSibling.querySelector('[data-activity-timeline]').innerHTML = result.timeline;
     const id = form.dataset.taskId;
     const responsible = document.querySelector(`[data-activity-responsible="${id}"]`);
     const due = document.querySelector(`[data-activity-due="${id}"]`);

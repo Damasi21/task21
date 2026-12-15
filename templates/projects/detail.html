@@ -20,4 +20,4 @@
 <article class="client-panel" id="project-notes" data-record-panel role="tabpanel" aria-labelledby="tab-project-notes" hidden><header><h2><i data-lucide="notebook-pen"></i>Observações</h2></header><form method="post" action="{% url 'projects:notes' project.pk %}" class="customer-form project-notes-form">{% csrf_token %}{{ notes_form.non_field_errors }}{{ notes_form.description }}{{ notes_form.description.errors }}<div class="form-actions"><button class="primary-action" type="submit">Salvar observações</button></div></form></article>
 </div></div></details></section>{% endblock %}
 
-{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script><script src="{% static 'js/project-activities.js' %}?v=1"></script><script src="{% static 'js/project-collapse.js' %}?v=2"></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/record-tabs.js' %}"></script><script src="{% static 'js/project-activities.js' %}?v=2"></script><script src="{% static 'js/project-collapse.js' %}?v=2"></script>{% endblock %}
